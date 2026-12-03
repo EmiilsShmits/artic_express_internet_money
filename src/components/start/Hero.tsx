@@ -11,11 +11,9 @@ import { Button, EASE } from "@/components/ui";
 
 /** The big line, word by word. The highlighted phrase stays in one piece so its colour runs across it. */
 const LINE: { text: string; accent?: boolean }[] = [
-  { text: "Give" },
-  { text: "your" },
-  { text: "business" },
-  { text: "a" },
-  { text: "glow-up", accent: true },
+  { text: "Less" },
+  { text: "busywork." },
+  { text: "More customers", accent: true },
 ];
 
 const FOCUS_GLOW =
@@ -148,7 +146,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
         >
-          We check it, tell you what to fix, and automate the boring bits.
+          We check your business, fix it, and find what can run itself, so you save time and money.
         </motion.p>
 
         <motion.div
