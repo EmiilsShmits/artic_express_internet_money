@@ -31,6 +31,11 @@ Locally, with no keys (`npm install`, `npm run dev`):
   Since 16:34 the agent team calls Claude through the Anthropic SDK (Haiku 5.5 for research, Sonnet 5.5 for the plan, no thinking)
   and reads the owner's key pages and linked social profiles before the researchers start. Two local runs at the same time:
   dublinertoolo.fi 46 s / 15 findings, fatlizard.fi 42 s / 9 findings. Fewer findings on some sites than with the slower setup.
+  Since 16:54: each finding has a kind (website_text, listing, review, social_post, setup, decision, insight), picked by the researcher.
+  "Write this for me" is offered only on website_text and social_post; listing and review findings get a link to the page to fix.
+  Findings the planner leaves out (repeats, weak ones) are dropped. Local run: dublinertoolo.fi 44 s, 16 recorded, 11 kept.
+  Result cache (`src/lib/cache.ts`): the same website within 24 h gets the stored result in about 3 s; each check-up is still its own report.
+  A change to the report contract or the agent code makes stored results invalid by itself. `CACHE=off`, or type the address with `?fresh`.
   Taken from main's research code (not merged): a check in code that a profile, listing or review page names this business,
   a list of directory sites that cannot be competitors, blocked-page detection, links to the owner's customer pages,
   published dates from search, and the search result's text as evidence when a site blocks the read.

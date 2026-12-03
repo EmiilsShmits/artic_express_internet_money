@@ -13,6 +13,8 @@ import type { Report } from "./contract";
 // `agents` is not stored: it is worked out from the registry each time the report is sent to the browser.
 export type StoredReport = Omit<Report, "agents"> & {
   updatedAt: string;
+  /** true = do not use a stored result for this website; run the research again (POST /api/reports with fresh). */
+  fresh?: boolean;
   payment?: {
     provider: "stub" | "creem" | "trial";
     checkoutId?: string;

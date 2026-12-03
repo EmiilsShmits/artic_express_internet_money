@@ -44,6 +44,11 @@ export const FindingSchema = z.object({
    * Always visible (it is not paid content), but help only runs after the report is unlocked.
    */
   help: z.string().optional(),
+  /**
+   * What kind of thing this is, so the screens can offer a fitting action:
+   * website_text, listing, review, social_post, setup, decision, insight. Left out = not known.
+   */
+  kind: z.string().optional(),
   // Everything below is removed by the server while the report is locked and the finding is not free.
   detail: z.string().optional(),
   sources: z.array(SourceSchema).optional(),

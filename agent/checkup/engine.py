@@ -28,8 +28,16 @@ def to_finding(finding: dict, run: Run, free: bool) -> dict:
         fix["before"] = finding["on_your_side"]
     if finding["suggested_text"]:
         fix["after"] = finding["suggested_text"]
-    # help: the id of the agent in src/agents that writes the text for a finding ("Write this for me").
-    return {"id": finding["id"], "title": finding["title"], "free": free, "help": "competitors", "detail": detail, "sources": sources, "fix": fix}
+    kind = finding.get("kind") or "insight"
+    # Fixed at another site (a listing, a review page): the link to open it goes with the fix.
+    if kind in ("listing", "review") and host_of(finding["source_url"]) != host_of(run.url):
+        fix["url"] = finding["source_url"]
+    result = {"id": finding["id"], "title": finding["title"], "free": free, "kind": kind, "detail": detail, "sources": sources, "fix": fix}
+    # help: the id of the agent in src/agents that writes text for a finding ("Write this for me").
+    # Only where writing is the fix: wording for the website, or a post.
+    if kind in ("website_text", "social_post"):
+        result["help"] = "competitors"
+    return result
 
 
 def build_result(run: Run) -> dict | None:
@@ -37,8 +45,11 @@ def build_result(run: Run) -> dict | None:
         return None
     planned = run.plan.get("order") or []
     rank = {finding_id: position for position, finding_id in enumerate(planned)}
-    # Findings the planner left out go last, in the order they were found.
-    ordered = sorted(run.findings, key=lambda finding: (rank.get(finding["id"], len(rank)), run.findings.index(finding)))
+    # The planner leaves out findings that repeat another one or are weak. They are dropped,
+    # unless that would leave too little: then they go last, in the order they were found.
+    kept = [finding for finding in run.findings if finding["id"] in rank]
+    pool = kept if len(kept) >= 4 else run.findings
+    ordered = sorted(pool, key=lambda finding: (rank.get(finding["id"], len(rank)), run.findings.index(finding)))
     first = ordered[0]["id"]
     sections = []
     for key, title in SECTIONS.items():

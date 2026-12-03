@@ -41,7 +41,7 @@ FINAL_MODEL = os.environ.get("CHECKUP_FINAL_MODEL", "claude-sonnet-5-5")
 
 # Limits. A specialist that runs out is told so by its tools and wraps up with what it has.
 WEB_CALLS_PER_SPECIALIST = int(number("CHECKUP_WEB_CALLS", 12))
-FINDINGS_PER_SPECIALIST = int(number("CHECKUP_FINDINGS", 4))
+FINDINGS_PER_SPECIALIST = int(number("CHECKUP_FINDINGS", 5))
 RESEARCH_SECONDS = number("CHECKUP_RESEARCH_SECONDS", 50)  # after this the tools say "time is up"
 TOTAL_SECONDS = number("CHECKUP_TOTAL_SECONDS", 110)  # after this the run is stopped and what exists is returned
 MAX_MODEL_CALLS = int(number("CHECKUP_MODEL_CALLS", 120))

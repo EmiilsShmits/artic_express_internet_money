@@ -10,6 +10,7 @@ import path from "path";
 import { adkEnabled, runAdkResearch } from "./agents/adk";
 import { cleanResult, runResearch, type ProgressBoard } from "./agents/research";
 import { ResearchResultSchema, type ProgressLine, type ResearchResult } from "./contract";
+import { readCached, writeCached } from "./cache";
 import { updateReport, type StoredReport } from "./store";
 
 const researchTimeout = Number(process.env.RESEARCH_TIMEOUT_MS);
@@ -19,6 +20,10 @@ export const RESEARCH_TIMEOUT_MS =
 const PREPARED_DIR = path.join(process.cwd(), "fixtures", "prepared");
 
 type Prepared = ResearchResult & { progress?: string[]; stepMs?: number };
+
+/** What the waiting screen says while a stored result is loaded. */
+const CACHED_STEPS = ["We checked this website earlier today", "Loading what we found", "Putting your plan in order"];
+const MIN_FINDINGS_TO_STORE = 4;
 
 /**
  * Demo safety net: if fixtures/prepared/<hostname>.json exists for the entered URL,
@@ -137,6 +142,10 @@ export async function runJob(id: string): Promise<void> {
   try {
     const prepared = await findPrepared(started.input.url);
     if (prepared) log("using prepared result (replay)");
+    // A result for the same website from earlier today, in today's format (src/lib/cache.ts). `fresh` skips it.
+    const cached = prepared || started.fresh ? null : await readCached(started.input);
+    if (cached) log("using the stored result for this website (cache)");
+    let fellBack = false;
 
     // The built-in agents: plain functions in src/agents, run inside this process.
     const builtIn = () => withTimeout(runResearch(started.input, progress.board), RESEARCH_TIMEOUT_MS);
@@ -145,12 +154,15 @@ export async function runJob(id: string): Promise<void> {
     const agentTeam = () =>
       withTimeout(runAdkResearch(id, started.input, progress.board, log), RESEARCH_TIMEOUT_MS).catch((error) => {
         log(`agent team failed (${error instanceof Error ? error.message : error}), using the built-in agents`);
+        fellBack = true;
         return builtIn();
       });
 
     const result = prepared
       ? await replay(prepared, progress.step)
-      : adkEnabled()
+      : cached
+        ? await replay({ ...cached, progress: CACHED_STEPS, stepMs: 1000 }, progress.step)
+        : adkEnabled()
         ? await agentTeam()
         : await builtIn();
 
@@ -166,6 +178,12 @@ export async function runJob(id: string): Promise<void> {
 
     // Live research has done this already. A replayed result gets the same check here.
     const clean = cleanResult(parsed.data);
+
+    // Keep a full live result for the next check-up of this website. Not a replay, not the fallback, not a thin result.
+    const found = clean.sections.reduce((sum, section) => sum + section.findings.length, 0);
+    if (!prepared && !cached && !fellBack && found >= MIN_FINDINGS_TO_STORE) {
+      await writeCached(started.input, clean).catch((error) => log(`could not store the result: ${error}`));
+    }
 
     progress.close();
     await updateReport(id, (report) => {

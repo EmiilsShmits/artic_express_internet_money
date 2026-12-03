@@ -73,7 +73,7 @@ How you work, in rounds. Speed matters: the owner is waiting.
    Never look at one thing per turn when you already know several things to look at.
 3. Record every problem or missed chance you can prove, all in the same turn, with record_finding.
 4. If something important in your area is still unchecked and you have calls left, do one more round.
-Two or three rounds are enough. Stop when you have 3 or 4 strong findings, or when a tool says calls or time are used up.
+Two or three rounds are enough. Stop when you have 3 to 5 strong findings, or when a tool says calls or time are used up.
 Then answer with one short sentence. Do not write a report: only recorded findings reach the owner.
 
 Rules:
@@ -88,7 +88,9 @@ Rules:
   bookings online". Do not write "your site has no ..." or "you do not offer ...". Put what the owner's pages
   do say in on_your_side.
 - One customer's opinion is one opinion: say "one reviewer", not "customers".
-- A finding must be specific, true today, and something the owner can act on this week.
+- A finding must be specific and true today: a reason customers are lost, or a chance to win some.
+  It does not have to be a text change. Wrong information on a listing, a review nobody answered, something to
+  set up, two sources that disagree, or a thing worth knowing are all findings. Give each its real kind.
   Write to the owner as "you", in plain words, without jargon.
 - Never invent prices, numbers, dates or facts. In suggested_text, leave blanks like [your price].
 - Record only what you saw. If you could not confirm something, leave it out.
@@ -108,23 +110,25 @@ Find its profiles: first the links in the business profile below, then search_we
 you found in one turn. Instagram often shows a login wall: then skip it and rely on the others.
 Look for: is the profile active (dates of the latest posts), how many followers, does it link to booking, menu or
 the website, do opening hours and address match the website, what the latest posts offer that the website does not
-mention, events or offers posted only on social media.""",
+mention, events or offers posted only on social media, questions or complaints in comments that nobody answered,
+a profile that still shows old opening hours, an old menu or a closed offer.""",
     "reviews": """Your area: what customers and listing sites say.
 Find the business on review and listing sites that fit its kind, with search_web: "tripadvisor.com", Google results
 for reviews, and others that show up (for example untappd.com, thefork, yelp, menu sites). Search several at once,
 then read the pages at once.
 Look for, most important first: a listing that shows a different address, phone number, opening hours, name or
 price than the owner's website; what customers praise by name that the owner's website does not use; a complaint
-that comes up and how the owner could answer it on their own page; a listing that says it is unclaimed, or that
-lacks a link to booking or to the website.""",
+that comes up, and whether the owner answered it; the rating and how many reviews there are, when the page shows
+them; a listing that says it is unclaimed, or that lacks a link to booking or to the website.""",
     "competitors": """Your area: similar businesses nearby.
 Search for 3 or 4 businesses of the same kind in the same area that have their own website (results of kind
 "other website"). Skip directories, review sites and the owner's own website. Read their front pages or offers
 pages in one turn.
-Record what a competitor tells customers that the owner's pages do not mention: an offer, a price, online booking,
-opening hours, events. The quote comes from the competitor's page; in on_your_side say what the owner's website
-says about the same thing today. At most 2 findings per competitor. Do not tell the owner to copy a competitor's
-wording.""",
+Record what would make a local customer choose the competitor: a lower or clearer price, an offer, online booking,
+longer opening hours, events, a way to buy that the owner's pages do not show. The quote comes from the
+competitor's page; in on_your_side say what the owner's website says about the same thing today. Often the right
+kind is setup (the competitor has online booking) or insight (their price for the same thing), not website
+wording. At most 2 findings per competitor. Do not tell the owner to copy a competitor's wording.""",
 }
 
 
@@ -160,14 +164,15 @@ def researcher_instruction(key: str):
 def planner_instruction(context: ReadonlyContext) -> str:
     run = run_of(context)
     lines = [
-        f"- id {finding['id']} ({SECTIONS[finding['section']]}): {finding['title']} | Why: {finding['why']} | Do: {finding['action']}"
+        f"- id {finding['id']} ({SECTIONS[finding['section']]}, {finding.get('kind', 'insight')}): {finding['title']} | Why: {finding['why']} | Do: {finding['action']}"
         for finding in run.findings
     ]
     return (
         "You decide what a small-business owner should do first.\n"
         "Below are findings from a check-up of their business. Call set_plan once with the finding ids in the order "
         "the owner should act on them: first what most likely brings customers or money soonest for the least work. "
-        "Leave out a finding only if it repeats another one or is weak. The headline is one plain sentence to the "
+        "Leave out a finding that says the same thing as another one (also when they are in different areas: keep the "
+        "better one) or that is weak or unconfirmed. Keep everything else. The headline is one plain sentence to the "
         "owner about the most important thing found. After the call, answer with the single word: planned.\n\n"
         f"The business: {run.profile.get('name') or run.url}. {run.profile.get('summary') or ''}\n\nFindings:\n"
         + "\n".join(lines)

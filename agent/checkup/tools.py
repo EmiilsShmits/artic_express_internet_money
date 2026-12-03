@@ -19,6 +19,17 @@ SECTIONS = {
     "competitors": "What your competitors offer",
 }
 
+# What kind of thing a finding is. The screens offer a fitting action for each kind.
+KINDS = {
+    "website_text": "wording to add or change on the owner's own website",
+    "listing": "wrong or missing information on an outside listing, map or directory, fixed at that site",
+    "review": "a review or complaint to answer or act on",
+    "social_post": "something to post or change on the owner's social media",
+    "setup": "something to set up, such as online booking, ordering, gift cards or a profile to claim",
+    "decision": "two sources disagree and the owner must say which is right",
+    "insight": "worth knowing, with no single fix: what customers praise, what a competitor does",
+}
+
 SOCIAL_LINK = re.compile(
     r"https?://(?:www\.|m\.)?(?:instagram|facebook|tiktok|youtube|linkedin|x|twitter)\.com/[^\s)\]\"'<>]+", re.I
 )
@@ -191,6 +202,7 @@ def record_finding(
     source_url: str,
     quote: str,
     why_it_matters: str,
+    kind: str,
     action: str,
     tool_context: ToolContext,
     suggested_text: str = "",
@@ -203,8 +215,15 @@ def record_finding(
         source_url: The page the quote is from. Must have been read with read_page.
         quote: A passage copied exactly from that page, one continuous piece of 8 to 200 characters.
         why_it_matters: One or two plain sentences: what this costs the owner in customers or money.
-        action: What to do, as a short instruction of at most 8 words.
-        suggested_text: Optional. Text the owner can paste, or concrete steps. Use blanks like [your price] for facts you do not know.
+        kind: What kind of thing this is. One of: website_text (wording to add or change on the owner's own website),
+            listing (wrong or missing information on an outside listing, map or directory), review (a review or
+            complaint to answer or act on), social_post (something to post or change on social media), setup
+            (something to set up: online booking, ordering, gift cards, a profile to claim), decision (two sources
+            disagree and the owner must say which is right), insight (worth knowing, no single fix).
+            Choose what the finding really is. Do not turn everything into website wording.
+        action: The next step, as a short instruction of at most 8 words. For an insight: what to keep in mind.
+        suggested_text: Optional. Only when the fix is wording: text the owner can paste, with blanks like
+            [your price] for facts you do not know. Leave empty for every other kind.
         on_your_side: Optional. What the owner's own website or profile says about this today.
     """
     run, who = run_of(tool_context), tool_context.agent_name
@@ -237,6 +256,7 @@ def record_finding(
         "source_title": page.title or host_of(page.url),
         "read_on": page.read_on,
         "quote": quote,
+        "kind": kind.strip().lower() if kind.strip().lower() in KINDS else "insight",
         "why": why_it_matters.strip()[:600],
         "action": action.strip()[:90],
         "suggested_text": suggested_text.strip()[:900],
