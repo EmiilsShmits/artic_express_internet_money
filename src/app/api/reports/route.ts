@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { after } from "next/server";
 import { allowRequest, fail, json, preflight } from "@/lib/http";
 import { runJob } from "@/lib/jobs";
+import { enqueue, jobsRunHere } from "@/lib/queue";
 import { saveReport, type StoredReport } from "@/lib/store";
 
 // Per network address. A whole venue can share one address, so the default is roomy.
@@ -51,8 +52,13 @@ export async function POST(request: Request) {
   };
   await saveReport(report);
 
-  // Runs after the response is sent, so the browser gets the id at once.
-  after(() => runJob(report.id));
+  if (jobsRunHere()) {
+    // One process does everything: the research runs here, after the response is sent.
+    after(() => runJob(report.id));
+  } else {
+    // APP_ROLE=web: only a ticket is written. The worker process runs the research (src/lib/queue.ts).
+    await enqueue({ kind: "research", reportId: report.id });
+  }
 
   return json({ id: report.id }, 201);
 }

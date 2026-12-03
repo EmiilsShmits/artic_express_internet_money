@@ -16,6 +16,7 @@ import {
   type Section,
 } from "../contract";
 import { getProvider, providers } from "../providers";
+import { jobsRunHere } from "../queue";
 import { getReport, updateReport, type StoredReport } from "../store";
 import { makeTools } from "../tools";
 import { asksForSecret, checkAgents, getHelpAgent } from "./registry";
@@ -116,7 +117,8 @@ export function isStaleRun(run: HelpRun, now = Date.now()): boolean {
   if (run.status !== "running") return false;
   const updated = Date.parse(run.updatedAt);
   // Last written before this server process started: the work was lost in a restart.
-  const beforeRestart = updated < now - process.uptime() * 1000;
+  // (Only when the work ran in this process. With a separate worker, this process restarting says nothing.)
+  const beforeRestart = jobsRunHere() && updated < now - process.uptime() * 1000;
   return !Number.isFinite(updated) || beforeRestart || now - updated > HELP_TIMEOUT_MS + 60_000;
 }
 

@@ -15,6 +15,13 @@ Locally, with no keys (`npm install`, `npm run dev`):
 
 - The designed screens (branch `olaf/ui-flow`): start → research → cards → open all results (no payment) → plan with each agent's help. Runs on the pipeline's API. See docs/ux/README.md.
 
+- CREEM in the designed screens (3 Dec 15:30, test mode): "Open all results" → CREEM test checkout → back on `/pay/done`
+  → the server asks CREEM whether it was paid → plan opens. Without a CREEM key the same button opens for free (test unlock).
+- Web and worker as two processes (3 Dec 15:31, `APP_ROLE=web` + `APP_ROLE=worker`, see `src/lib/queue.ts`): research and
+  "Write this for me" both ran in the worker while the screens were served by the web process. Worker killed mid-research:
+  after restart the job was put back in line and started again. Default (no `APP_ROLE`) is still one process.
+- `competitors` when Keenable's fetch-with-a-prompt fails (it did for every site, 3 Dec ~15:15): falls back to the plain page read.
+
 ## Mocked
 - The cards `website-check` and `new-website` are placeholder stubs and still show next to `competitors`.
 - `competitors`, model steps (business profile, gap comparison, "Write this for me"): run for real on 3 Dec 14:20 with

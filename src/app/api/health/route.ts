@@ -9,6 +9,7 @@ import { allAgents } from "@/lib/agents/registry";
 import { json } from "@/lib/http";
 import { paymentMode } from "@/lib/payments";
 import { providers } from "@/lib/providers";
+import { appRole, queueStatus } from "@/lib/queue";
 
 // Once when this route loads, so a wrongly filled-in agent shows up in the server log (console.error).
 agentProblems();
@@ -43,9 +44,12 @@ function providerList() {
   }));
 }
 
-export function GET() {
+export async function GET() {
   return json({
     ok: true,
+    role: appRole(),
+    // Where research and help run. With a worker: how many jobs wait and when the worker was last seen.
+    jobs: await queueStatus(),
     payment: paymentMode(),
     creemProductSet: Boolean(process.env.CREEM_PRODUCT_UNLOCK),
     creemWebhookSecretSet: Boolean(process.env.CREEM_WEBHOOK_SECRET),
