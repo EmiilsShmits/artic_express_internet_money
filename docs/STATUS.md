@@ -10,6 +10,8 @@ Locally, with no keys (`npm install`, `npm run dev`):
 - A failing or slow card is left out; the other cards still show.
 - Prepared-result replay for a demo website (`fixtures/prepared/`).
 
+- The designed screens (branch `olaf/ui-flow`): start → research → cards → open all results (no payment) → plan with each agent's help. Runs on the pipeline's API. See docs/ux/README.md.
+
 ## Mocked
 - The two cards (`website-check`, `new-website`) are placeholder stubs. No real research content yet.
 - Payment runs on a local test page while no CREEM key is set.

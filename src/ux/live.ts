@@ -1,0 +1,147 @@
+/**
+ * Turns the research report from the pipeline (`src/lib/contract.ts`) into the
+ * shapes our screens read (`types.ts`).
+ *
+ * Nothing here invents numbers. What the research did not say stays empty,
+ * and the screens leave it out: no gain lines, no prices, no counters.
+ */
+import type { Finding, Report, Section } from "@/lib/contract";
+import { groupForCard, topicFor } from "./topics";
+import type { Findings, Fix, IconName, ResearchProgress, ResultCard, Tint } from "./types";
+
+/** A problem with a real check-up, in words the owner can read. */
+export class LiveError extends Error {
+  kind: "missing" | "failed" | "running";
+  constructor(message: string, kind: LiveError["kind"]) {
+    super(message);
+    this.kind = kind;
+  }
+}
+
+/** The look of each topic, the same as the sample cards. */
+const LOOK: Record<string, { icon: IconName; tint: Tint }> = {
+  website: { icon: "shop", tint: "blush" },
+  message: { icon: "spark", tint: "butter" },
+  neighbours: { icon: "neighbours", tint: "sky" },
+  time: { icon: "clock", tint: "peach" },
+  found: { icon: "search", tint: "sky" },
+  reviews: { icon: "spark", tint: "butter" },
+  impression: { icon: "wand", tint: "peach" },
+  paid: { icon: "coins", tint: "mint" },
+  posts: { icon: "posts", tint: "mint" },
+  ads: { icon: "spark", tint: "lilac" },
+  standout: { icon: "cube", tint: "lilac" },
+};
+
+const TINTS: Tint[] = ["sky", "mint", "butter", "lilac", "peach", "blush"];
+
+/** The same card always gets the same colour. */
+function tintFor(id: string): Tint {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return TINTS[hash % TINTS.length];
+}
+
+export function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function toFix(finding: Finding, open: boolean): Fix {
+  const first = finding.sources?.[0];
+  return {
+    id: finding.id,
+    title: finding.title,
+    saw: finding.detail ?? "",
+    gain: "",
+    effort: "",
+    source: { where: first ? first.title || hostOf(first.url) : "", when: first?.date ?? "" },
+    ...(finding.sources?.length ? { sources: finding.sources } : {}),
+    ...(finding.fix ? { change: finding.fix } : {}),
+    ...(finding.partner ? { partner: finding.partner } : {}),
+    ...(finding.help ? { helpAgent: finding.help } : {}),
+    free: finding.free,
+    locked: !open && !finding.free,
+  };
+}
+
+function toCard(section: Section, open: boolean): ResultCard {
+  const topic = topicFor(`${section.id} ${section.title}`);
+  const look = (topic && LOOK[topic]) || { icon: "spark" as IconName, tint: tintFor(section.id) };
+  const count = section.findings.length;
+  return {
+    id: section.id,
+    title: section.title,
+    icon: look.icon,
+    tint: look.tint,
+    ...(topic ? { art: topic } : {}),
+    group: groupForCard({ id: topic ?? section.id }),
+    count,
+    countLabel: count === 1 ? "thing found" : "things found",
+    teaser: section.summary,
+    gain: "",
+    price: 0,
+    fixes: section.findings.map((finding) => toFix(finding, open)),
+  };
+}
+
+export function toFindings(report: Report): Findings {
+  const cards = report.sections.map((section) => toCard(section, report.unlocked));
+  const host = hostOf(report.input.url);
+  return {
+    checkupId: report.id,
+    live: true,
+    unlocked: report.unlocked,
+    ...(report.business?.summary ? { summary: report.business.summary } : {}),
+    agents: report.agents ?? {},
+    help: report.help ?? {},
+    business: { name: report.business?.name || host, kind: "", kindPlural: "", area: "", website: host },
+    cards,
+    totals: { things: cards.reduce((sum, card) => sum + card.count, 0), perMonth: "", hoursPerWeek: "" },
+  };
+}
+
+/** A progress update that only says something went wrong. */
+export function stoppedProgress(message: string): ResearchProgress {
+  return {
+    live: true,
+    percent: 0,
+    step: 0,
+    steps: ["Getting started"],
+    counters: { pagesRead: 0, placesCompared: 0, yearsBack: 0 },
+    year: new Date().getFullYear(),
+    trail: [],
+    done: false,
+    error: message,
+  };
+}
+
+/**
+ * One line per helper on the waiting screen, as the pipeline reports them.
+ * Real research takes an unknown time, so the ring creeps forward on its own
+ * and never says it is finished before the research is.
+ */
+export function toProgress(report: Report, startedAt: number): ResearchProgress {
+  const lines = report.progress ?? [];
+  const finished = report.status === "done";
+  const firstOpen = lines.findIndex((line) => !line.done);
+  const doneShare = lines.length ? lines.filter((line) => line.done).length / lines.length : 0;
+  const creep = 1 - Math.exp(-(Date.now() - startedAt) / 45_000);
+  return {
+    live: true,
+    percent: finished ? 100 : Math.round(Math.min(95, Math.max(doneShare * 90, creep * 90))),
+    step: firstOpen === -1 ? Math.max(0, lines.length - 1) : firstOpen,
+    steps: lines.length ? lines.map((line) => line.label) : ["Getting started"],
+    counters: { pagesRead: 0, placesCompared: 0, yearsBack: 0 },
+    year: new Date().getFullYear(),
+    trail: [],
+    done: finished,
+    ...(finished
+      ? { foundCount: report.sections.reduce((sum, section) => sum + section.findings.length, 0) }
+      : {}),
+    ...(report.status === "failed" ? { error: report.error || "The research stopped. Please try again." } : {}),
+  };
+}
