@@ -190,11 +190,13 @@ async function testUnlock(checkupId: string): Promise<"open" | "not-offered"> {
   throw new Error(message === "Report not found." ? "We couldn't find this check-up. Please start a new one." : message);
 }
 
-/** True when the server takes real payment (a CREEM key is set). Read from /api/health. */
+/** True when the server takes real payment (a CREEM key is set and FREE_TRIAL is off). Read from /api/health. */
 export async function paymentIsReal(): Promise<boolean> {
   try {
     const response = await fetch("/api/health", { cache: "no-store" });
-    return response.ok && ((await response.json()) as { payment?: string }).payment === "creem";
+    if (!response.ok) return false;
+    const health = (await response.json()) as { payment?: string; freeTrial?: boolean };
+    return health.payment === "creem" && !health.freeTrial;
   } catch {
     return false;
   }

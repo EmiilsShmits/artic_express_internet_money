@@ -6,7 +6,7 @@
 import { closeStaleHelp } from "@/lib/agents/help";
 import { fail, json, preflight } from "@/lib/http";
 import { RESEARCH_TIMEOUT_MS } from "@/lib/jobs";
-import { confirmPayment } from "@/lib/payments";
+import { confirmPayment, openIfFreeTrial } from "@/lib/payments";
 import { toPublicReport } from "@/lib/public-report";
 import { jobsRunHere } from "@/lib/queue";
 import { getReport, updateReport } from "@/lib/store";
@@ -38,6 +38,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (new URL(request.url).searchParams.get("confirm") === "1") {
     report = await confirmPayment(report);
   }
+
+  report = await openIfFreeTrial(report);
 
   return json(toPublicReport(report));
 }

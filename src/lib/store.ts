@@ -14,7 +14,7 @@ import type { Report } from "./contract";
 export type StoredReport = Omit<Report, "agents"> & {
   updatedAt: string;
   payment?: {
-    provider: "stub" | "creem";
+    provider: "stub" | "creem" | "trial";
     checkoutId?: string;
     paidAt?: string;
     /** Last time we asked the payment provider for the status, to avoid hammering it. */

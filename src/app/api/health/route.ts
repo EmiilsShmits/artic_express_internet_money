@@ -7,7 +7,7 @@ import { agentProblems } from "@/lib/agents/help";
 import { listSkills, loadKnowledge } from "@/lib/agents/load";
 import { allAgents } from "@/lib/agents/registry";
 import { json } from "@/lib/http";
-import { paymentMode } from "@/lib/payments";
+import { freeTrial, paymentMode } from "@/lib/payments";
 import { providers } from "@/lib/providers";
 import { appRole, queueStatus } from "@/lib/queue";
 
@@ -51,6 +51,8 @@ export async function GET() {
     // Where research and help run. With a worker: how many jobs wait and when the worker was last seen.
     jobs: await queueStatus(),
     payment: paymentMode(),
+    // FREE_TRIAL=on: reports open without payment (debugging). The payment mode above stays as it is.
+    freeTrial: freeTrial(),
     creemProductSet: Boolean(process.env.CREEM_PRODUCT_UNLOCK),
     creemWebhookSecretSet: Boolean(process.env.CREEM_WEBHOOK_SECRET),
     keenable: process.env.KEENABLE_API_KEY ? "key" : "keyless",
