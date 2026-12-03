@@ -47,6 +47,20 @@ Locally, with no keys (`npm install`, `npm run dev`):
   Agent process stopped: the built-in agents took over (16:01). Not yet checked by a person: whether every social
   profile and listing the agents used belongs to the right business.
 
+
+The live website check reads customer-facing pages with Keenable, saves the source and read date on each finding, and shows the first finding on the results preview. Claude can rank suggested fixes when configured. Without a model, it can still find manual booking, unclear links, quote requests and PDF menus. A nearby-business comparison appears only when both websites identify the same trade and area and the peer lists a specific offer. A readable page with no supported fix yields a sourced observation. The sample café remains a separate demo.
+
+Two more cards research outside the owner's own website (branch `feat/offsite-research`). Both need a model key; without one they are left out.
+- `reviews` (Reviews and trust): Keenable searches for the business by name, reads up to 3 pages about it on other sites and uses search snippets for up to 3 more. Findings: listings that disagree with the owner's page, what reviewers praise, listings without a link.
+- `competitors` (Your competitors): Keenable finds up to 4 businesses of the same kind in the same city and reads their own websites. Findings: what a competitor states that the owner's page does not.
+- Every finding quotes its source word for word; a suggestion whose quote is not in the page it names is dropped. Sources carry the publish or read date.
+- With a model, the website card no longer adds the fixed-pattern findings (they matched words without context), except the one that offers the website helper.
+- Run on 6 real businesses (3 Dec): 12 to 13 findings each across 3 cards, 20 to 27 seconds per check-up.
+
+Every finding now has a "Help me fix this" button (helper agent `fix-help`, branch `feat/finding-help`): three questions (what the website is built with, who changes it, facts to get right), then up to three ways to get it done: steps to do it yourself with ready text, a brief opened in Lovable when the fix is a website change, and a message to hand to someone. Works without a model in a plain form. Run on brofix.ee (3 Dec): one finding per card, each answered in about 15 seconds.
+
+The `new-website` card appears when the owner's first page leaves out three or more basics (prices, opening hours, address, phone or email, a way to book or order, what is offered). Its helper asks three questions (goal, feel, must-haves) and returns three different versions of a new website, each with its own Lovable link with the brief filled in. Run on brofix.ee (3 Dec): card shown, three versions in 21 seconds; not shown for irishot.com.
+
 ## Mocked
 - The cards `website-check` and `new-website` are placeholder stubs and still show next to `competitors`.
 - `competitors`, model steps (business profile, gap comparison, "Write this for me"): run for real on 3 Dec 14:20 with
@@ -58,7 +72,6 @@ Locally, with no keys (`npm install`, `npm run dev`):
   cites a page that was not read, or names a non-competitor is thrown away.
   The quoted passage is checked against Keenable's reading of the page, which can reword the page's own text.
 - Payment runs on a local test page while no CREEM key is set.
-- All screens are plain placeholders for the UX owner to replace.
 
 ## Broken / missing
 - Not yet run with real services: CREEM webhook delivery (needs a public address). The model call and a paid CREEM test checkout have run, see above and below.

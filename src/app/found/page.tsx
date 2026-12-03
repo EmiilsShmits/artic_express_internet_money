@@ -93,6 +93,9 @@ export default function FoundPage() {
   if (!findings) return <Page>{null}</Page>;
 
   const { cards, business, totals } = findings;
+  const firstFree = findings.live && !findings.unlocked
+    ? cards.flatMap(card => card.fixes).find(fix => fix.free && !fix.locked)
+    : undefined;
   // A real check-up opens as a whole, and the server says whether it is open.
   const isOwned = (id: string) => (findings.live ? Boolean(findings.unlocked) : session.unlocked.includes(id));
   const everythingOpen = cards.length > 0 && cards.every((c) => isOwned(c.id));
@@ -171,6 +174,20 @@ export default function FoundPage() {
         </motion.p>
         )}
       </div>
+
+      {firstFree && (
+        <section className="mx-auto mt-8 max-w-3xl rounded-card bg-card p-6 shadow-card">
+          <Eyebrow>Your first finding</Eyebrow>
+          <h2 className="mt-2 text-xl font-semibold">{firstFree.title}</h2>
+          <p className="mt-2 text-ink-soft">{firstFree.saw}</p>
+          {firstFree.change?.after && <p className="mt-3">{firstFree.change.after}</p>}
+          {firstFree.sources?.map(source => (
+            <a key={source.url} className="mt-3 block break-words text-accent underline" href={source.url} target="_blank" rel="noreferrer">
+              {source.title || source.url}{source.date && ` · ${source.date}`}
+            </a>
+          ))}
+        </section>
+      )}
 
       <motion.div
         className="mt-12 flex flex-wrap items-center justify-between gap-3"

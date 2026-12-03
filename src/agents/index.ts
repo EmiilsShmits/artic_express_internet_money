@@ -7,8 +7,10 @@
  */
 import type { CardAgent } from "@/lib/agents/types";
 import competitors from "./competitors/agent";
+import fixHelp from "./fix-help/agent";
 import newWebsite from "./new-website/agent";
+import reviews from "./reviews/agent";
 import websiteCheck from "./website-check/agent";
 
 // `competitors` is first so that its description of the business is the one the report shows.
-export const agents: CardAgent[] = [competitors, websiteCheck, newWebsite];
+export const agents: CardAgent[] = [competitors, websiteCheck, reviews, newWebsite, fixHelp];

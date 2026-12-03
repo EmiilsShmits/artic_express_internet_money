@@ -112,9 +112,12 @@ async function runAgent(
   }
 }
 
+/** The helper every finding gets when its own agent names none. Skipped if no such agent is registered. */
+export const DEFAULT_HELP = "fix-help";
+
 /**
- * Removes `help` from findings that point to an agent without a help part,
- * so the screens never show a help button that can't work.
+ * Gives every finding without a helper the default one (DEFAULT_HELP), and removes `help` from
+ * findings that point to an agent without a help part, so the screens never show a help button that can't work.
  */
 export function cleanResult(result: ResearchResult): ResearchResult {
   return {
@@ -122,7 +125,10 @@ export function cleanResult(result: ResearchResult): ResearchResult {
     sections: result.sections.map((section) => ({
       ...section,
       findings: section.findings.map((finding) => {
-        if (finding.help === undefined || getHelpAgent(finding.help)) return finding;
+        if (finding.help === undefined) {
+          return getHelpAgent(DEFAULT_HELP) ? { ...finding, help: DEFAULT_HELP } : finding;
+        }
+        if (getHelpAgent(finding.help)) return finding;
         console.warn(
           `[agent ${section.agent ?? section.id}] finding "${finding.id}": help "${finding.help}" is not an agent that offers help, removed`,
         );
