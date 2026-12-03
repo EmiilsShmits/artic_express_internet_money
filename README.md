@@ -52,4 +52,7 @@ Open-source libraries, APIs and models used are listed here as they are added.
 - Keenable (web search for agents) — https://keenable.ai
 - Claude (Anthropic) — coding agent and LLM
 - Motion (animations) — https://motion.dev
+- Google Agent Development Kit (ADK, the agent team in `agent/`) — https://github.com/google/adk-python
+- LiteLLM (model connections inside ADK), FastAPI, Uvicorn and HTTPX (the agent process's service)
+- DeepSeek V4.1 Flash 1017, served by Verda Inference (the agents' fast model) — https://verda.com
 - Fraunces and Inter typefaces (Google Fonts, SIL Open Font License)

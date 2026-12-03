@@ -22,6 +22,15 @@ Locally, with no keys (`npm install`, `npm run dev`):
   after restart the job was put back in line and started again. Default (no `APP_ROLE`) is still one process.
 - `competitors` when Keenable's fetch-with-a-prompt fails (it did for every site, 3 Dec ~15:15): falls back to the plain page read.
 
+- Agent team on Google ADK (3 Dec 15:58, `agent/`, switched on with `RESEARCH_ENGINE=adk`): a separate Python process.
+  Four researchers run at the same time (website, social media, reviews and listings, competitors), each in rounds where
+  the model picks the next search or page; a planner orders the findings. Fast model: DeepSeek V4.1 Flash on Verda
+  Inference; planner: Claude. Every finding's quote is checked against a page read through Keenable.
+  Run 1 (dublinertoolo.fi, direct): 79 s, 16 findings, 48 web calls, 42 model calls.
+  Run 2 (fatlizard.fi, through the screens, web → worker → agent process, 16:00): 111 s, 15 findings, 34 web calls.
+  Agent process stopped: the built-in agents took over (16:01). Not yet checked by a person: whether every social
+  profile and listing the agents used belongs to the right business.
+
 ## Mocked
 - The cards `website-check` and `new-website` are placeholder stubs and still show next to `competitors`.
 - `competitors`, model steps (business profile, gap comparison, "Write this for me"): run for real on 3 Dec 14:20 with

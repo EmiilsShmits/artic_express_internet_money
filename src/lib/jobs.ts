@@ -7,6 +7,7 @@
  */
 import { promises as fs } from "fs";
 import path from "path";
+import { adkEnabled, runAdkResearch } from "./agents/adk";
 import { cleanResult, runResearch, type ProgressBoard } from "./agents/research";
 import { ResearchResultSchema, type ProgressLine, type ResearchResult } from "./contract";
 import { updateReport, type StoredReport } from "./store";
@@ -137,9 +138,21 @@ export async function runJob(id: string): Promise<void> {
     const prepared = await findPrepared(started.input.url);
     if (prepared) log("using prepared result (replay)");
 
+    // The built-in agents: plain functions in src/agents, run inside this process.
+    const builtIn = () => withTimeout(runResearch(started.input, progress.board), RESEARCH_TIMEOUT_MS);
+    // RESEARCH_ENGINE=adk: the agent team in the separate agent process (agent/service.py).
+    // If that process is down or fails, the built-in agents run instead, so a check-up never ends empty.
+    const agentTeam = () =>
+      withTimeout(runAdkResearch(id, started.input, progress.board, log), RESEARCH_TIMEOUT_MS).catch((error) => {
+        log(`agent team failed (${error instanceof Error ? error.message : error}), using the built-in agents`);
+        return builtIn();
+      });
+
     const result = prepared
       ? await replay(prepared, progress.step)
-      : await withTimeout(runResearch(started.input, progress.board), RESEARCH_TIMEOUT_MS);
+      : adkEnabled()
+        ? await agentTeam()
+        : await builtIn();
 
     // The join between research and the rest. A wrong shape fails here, loudly.
     const parsed = ResearchResultSchema.safeParse(result);

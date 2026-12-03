@@ -5,6 +5,16 @@ with Ubuntu 24.04; any Ubuntu machine with a public address works the same way.
 
 **Status: written on 3 Dec, not yet run on a real server.** Check each step the first time.
 
+## One container (three processes)
+`Dockerfile` in the project root builds one image with the web process, the worker and the agent process
+(Python, Google ADK). `deploy/start-all.sh` starts all three; only port 3000 is published.
+```bash
+docker build -t checkup .
+docker run -d --name checkup --restart unless-stopped -p 80:3000 --env-file /etc/app/env -v /var/lib/app/reports:/data checkup
+```
+`/etc/app/env` is the project's `.env` (KEY=value lines, no quotes). The start script was run on a laptop on
+3 Dec 16:01 (all three processes answered). **The image itself has not been built yet.**
+
 ## Once per server
 ```bash
 ssh root@SERVER 'bash -s' < deploy/setup-server.sh
