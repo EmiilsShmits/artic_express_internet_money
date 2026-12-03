@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { startCheckup } from "@/ux/api";
+import { BRAND } from "@/ux/brand";
 import { SAMPLE_BUSINESS } from "@/ux/sample-data";
 import { prettyWebsite, useSession } from "@/ux/session";
 import { Arrow, Check, Sparkle } from "@/components/Doodles";
@@ -276,7 +277,11 @@ export function Hero() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.95 }}
         >
-          {["Looking is free", "Takes about a minute", "Pay only for the results you pick"].map((t) => (
+          {[
+            "Looking is free",
+            "Takes a few minutes",
+            BRAND.payments ? "Pay only for the results you pick" : "Every result is open for now",
+          ].map((t) => (
             <li key={t} className="flex items-center gap-1.5">
               <span className="grid size-[18px] place-items-center rounded-full bg-leaf-soft text-leaf">
                 <Check className="size-3" />

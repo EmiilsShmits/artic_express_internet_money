@@ -176,7 +176,7 @@ export default function FoundPage() {
 
       {/* Payment off: one bar that opens everything (or goes to the plan once open). */}
       {!pay && cards.length > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex flex-col items-center gap-2 px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-16 z-40 flex flex-col items-center gap-2 px-4 sm:bottom-5">
           {openError && (
             <p role="alert" className="pointer-events-auto max-w-md rounded-2xl bg-rose-soft px-4 py-2 text-center text-[14px] font-medium text-rose shadow-card">
               {openError}
@@ -188,7 +188,7 @@ export default function FoundPage() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 240, damping: 26, delay: 0.6 }}
           >
-            <div className="flex -space-x-2">
+            <div className="hidden -space-x-2 sm:flex">
               {cards.slice(0, 5).map((c) => (
                 <span key={c.id} className="rounded-full ring-2 ring-white">
                   <IconTile icon={c.icon} tint={c.tint} className="size-9 !rounded-full" iconClassName="size-4" />
@@ -210,7 +210,7 @@ export default function FoundPage() {
       )}
 
       {/* The bar that appears once something is picked */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-40 flex justify-center px-4 sm:bottom-5">
         <AnimatePresence>
           {pay && picked.length > 0 && (
             <motion.div
