@@ -14,6 +14,13 @@ Locally, with no keys (`npm install`, `npm run dev`):
 
 The live website check reads customer-facing pages with Keenable, saves the source and read date on each finding, and shows the first finding on the results preview. Claude can rank suggested fixes when configured. Without a model, it can still find manual booking, unclear links, quote requests and PDF menus. A nearby-business comparison appears only when both websites identify the same trade and area and the peer lists a specific offer. A readable page with no supported fix yields a sourced observation. The sample café remains a separate demo.
 
+Two more cards research outside the owner's own website (branch `feat/offsite-research`). Both need a model key; without one they are left out.
+- `reviews` (Reviews and trust): Keenable searches for the business by name, reads up to 3 pages about it on other sites and uses search snippets for up to 3 more. Findings: listings that disagree with the owner's page, what reviewers praise, listings without a link.
+- `competitors` (Your competitors): Keenable finds up to 4 businesses of the same kind in the same city and reads their own websites. Findings: what a competitor states that the owner's page does not.
+- Every finding quotes its source word for word; a suggestion whose quote is not in the page it names is dropped. Sources carry the publish or read date.
+- With a model, the website card no longer adds the fixed-pattern findings (they matched words without context), except the one that offers the website helper.
+- Run on 6 real businesses (3 Dec): 12 to 13 findings each across 3 cards, 20 to 27 seconds per check-up.
+
 ## Mocked
 - Payment runs on a local test page while no CREEM key is set.
 

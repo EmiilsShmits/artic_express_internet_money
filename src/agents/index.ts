@@ -6,7 +6,9 @@
  * How-to: src/agents/README.md
  */
 import type { CardAgent } from "@/lib/agents/types";
+import competitors from "./competitors/agent";
 import newWebsite from "./new-website/agent";
+import reviews from "./reviews/agent";
 import websiteCheck from "./website-check/agent";
 
-export const agents: CardAgent[] = [websiteCheck, newWebsite];
+export const agents: CardAgent[] = [websiteCheck, reviews, competitors, newWebsite];
