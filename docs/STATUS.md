@@ -9,20 +9,31 @@ Locally, with no keys (`npm install`, `npm run dev`):
 - Adding or removing a card: one folder in `src/agents/` plus one line in `src/agents/index.ts`.
 - A failing or slow card is left out; the other cards still show.
 - Prepared-result replay for a demo website (`fixtures/prepared/`).
+- `competitors` card (first real agent, 3 Dec 14:15). Run live with keyless Keenable on two Helsinki businesses:
+  reads the owner's site, finds competitors by search, reads up to 5 competitor sites (2 pages each), 20–60 s, ~21 web calls.
+  Without a model key the card lists what each competitor tells customers.
 
 ## Mocked
-- The two cards (`website-check`, `new-website`) are placeholder stubs. No real research content yet.
+- The cards `website-check` and `new-website` are placeholder stubs and still show next to `competitors`.
+- `competitors`, model steps (business profile, gap comparison, "Write this for me"): run for real on 3 Dec 14:20 with
+  Claude Opus 5.5 and live Keenable on dublinertoolo.fi, from a test script that calls the SDK directly: 46 s, 20 web calls,
+  2 model calls (~13k tokens in, ~3.5k out), 5 findings from 4 competitors, a directory site correctly left out.
+  Then run through the app itself (14:30, model key and Keenable key in `.env`): 55 s, 5 findings from 4 competitors,
+  first one free, the rest locked. "Write this for me" has run in the test script only, not yet from the screen.
+- `competitors`, evidence check: run with a stand-in model. A finding whose quoted passage is not in the page text,
+  cites a page that was not read, or names a non-competitor is thrown away.
+  The quoted passage is checked against Keenable's reading of the page, which can reword the page's own text.
 - Payment runs on a local test page while no CREEM key is set.
 - All screens are plain placeholders for the UX owner to replace.
 
 ## Broken / missing
-- Not yet run with real services: the model call, a paid CREEM checkout, CREEM webhook delivery.
+- Not yet run with real services: CREEM webhook delivery (needs a public address). The model call and a paid CREEM test checkout have run, see above and below.
 - No host yet. It needs one always-on Node server with a disk that survives deploys. Not Vercel or other serverless hosts.
 - No size cap on request bodies of the POST routes.
 
 ## Partner tech actually used
 - Keenable: search and page fetch in the agents' toolbox. Fetch ran live without a key.
-- CREEM: checkout creation, status check on return and webhook signature check are in the code. Checkout creation ran in test mode earlier; the rest is untested.
+- CREEM: checkout creation, status check on return and webhook signature check are in the code. Run end to end in test mode on 3 Dec 14:32 from the screen: Unlock → CREEM test checkout → paid with CREEM's test card → back on the report → status check → unlocked. The webhook path is untested. The test product used was a monthly subscription ("Pro Plan", $9/month), not a one-time unlock.
 - Lovable: hand-over by a "Build with URL" link. Opened once: the brief and the reference page arrive filled in.
 - Claude (Anthropic API): in the toolbox (`llm`, `llmJson`). Not yet run with a real key.
 
