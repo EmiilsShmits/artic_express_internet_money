@@ -28,6 +28,8 @@ const EXTRA_OWN_PAGES = 2;
 const MAX_FINDINGS = 6;
 /** Characters of each page's text given to the model. */
 const PAGE_CHARS = 2500;
+/** A page read as full text has menus and footers around what matters, so more of it is passed on. */
+const WHOLE_PAGE_CHARS = 6000;
 
 // Keenable returns only the part of a page that answers this, so long pages don't cut off before the price list.
 const OFFER_PROMPT =
@@ -47,7 +49,8 @@ const NOT_A_BUSINESS_SITE = new Set([
   "ubereats", "booking", "yellowpages", "fonecta", "finder", "untappd", "ratebeer", "thefork",
 ]);
 
-type Page = { ref: string; url: string; title: string; text: string; readOn?: string };
+/** `whole`: the page's full text, not Keenable's short version of it. */
+type Page = { ref: string; url: string; title: string; text: string; readOn?: string; whole?: boolean };
 type Site = { ref: string; host: string; name: string; pages: Page[] };
 
 // ---------------------------------------------------------------------------
@@ -131,19 +134,43 @@ function within<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
 }
 
 /**
- * One page, reduced by Keenable to what it tells customers.
- * Read live first, so the date on the finding is true; if the live read fails, the stored copy without a date.
+ * Set when Keenable's "read and answer a question" mode fails, so the pages that follow
+ * skip it at once instead of each waiting for the same failure. Tried again after a minute.
+ */
+let summaryDownUntil = 0;
+
+/**
+ * One page. First choice: reduced by Keenable to what it tells customers. If that mode is not
+ * working, the page's own full text, which is longer but just as usable (`whole`).
+ * Each is read live first, so the date on the finding is true; if the live read fails, the stored copy without a date.
  */
 async function readPage(tools: AgentTools, url: string, ref: string): Promise<Page | null> {
-  for (const live of [true, false]) {
-    try {
-      const reading = tools.fetch(url, { prompt: OFFER_PROMPT, live });
-      const page = await (live ? within(reading, LIVE_READ_MS, "the live read took too long") : reading);
-      const text = page.content.trim();
-      if (text.length < 40) continue;
-      return { ref, url: page.url || url, title: page.title, text, ...(live ? { readOn: today() } : {}) };
-    } catch (error) {
-      console.warn(`[agent ${ID}] could not read ${url}${live ? " live" : ""}: ${(error as Error).message}`);
+  for (const summarised of [true, false]) {
+    if (summarised && Date.now() < summaryDownUntil) continue;
+    for (const live of [true, false]) {
+      try {
+        const reading = tools.fetch(url, { ...(summarised ? { prompt: OFFER_PROMPT } : {}), live });
+        const page = await (live ? within(reading, LIVE_READ_MS, "the live read took too long") : reading);
+        const text = page.content.trim();
+        if (text.length < 40) continue;
+        return {
+          ref,
+          url: page.url || url,
+          title: page.title,
+          text,
+          ...(summarised ? {} : { whole: true }),
+          ...(live ? { readOn: today() } : {}),
+        };
+      } catch (error) {
+        const message = (error as Error).message;
+        console.warn(
+          `[agent ${ID}] could not read ${url}${summarised ? "" : " as plain text"}${live ? " live" : ""}: ${message.slice(0, 200)}`,
+        );
+        if (summarised && message.includes("fetcher_unavailable")) {
+          summaryDownUntil = Date.now() + 60_000;
+          break; // the stored copy goes through the same mode: straight to the plain text
+        }
+      }
     }
   }
   return null;
@@ -252,7 +279,7 @@ const Written = z.object({
 
 function pagesAsText(pages: Page[]): string {
   return pages
-    .map((page) => `### Page ${page.ref}: ${page.url}\nTitle: ${page.title}\n${shorten(page.text, PAGE_CHARS)}`)
+    .map((page) => `### Page ${page.ref}: ${page.url}\nTitle: ${page.title}\n${shorten(page.text, page.whole ? WHOLE_PAGE_CHARS : PAGE_CHARS)}`)
     .join("\n\n");
 }
 
@@ -286,7 +313,16 @@ const agent: CardAgent = {
     // 1. The owner's website.
     tools.progress("Reading your website");
     let ownCount = 0;
-    const ownPages = await readSite(tools, input.url, EXTRA_OWN_PAGES, () => `Y${(ownCount += 1)}`);
+    const readOwn = () => readSite(tools, input.url, EXTRA_OWN_PAGES, () => `Y${(ownCount += 1)}`);
+    let ownPages = await readOwn();
+    // Without the owner's own website there is no card, and Keenable's reader sometimes fails for a
+    // few seconds ("fetcher_unavailable"). Two more tries, a little later each time.
+    for (const pause of [3000, 7000]) {
+      if (ownPages.length > 0) break;
+      await new Promise((resolve) => setTimeout(resolve, pause));
+      ownCount = 0;
+      ownPages = await readOwn();
+    }
     if (ownPages.length === 0) throw new Error(`could not read ${input.url}`);
 
     // 2. Who is it, and how do we find its competitors?
