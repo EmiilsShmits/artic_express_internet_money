@@ -53,7 +53,7 @@ export function Header() {
           </span>
           {hasPlan && (
             <NavLink href="/results" active={pathname === "/results"}>
-              My plan
+              Results
             </NavLink>
           )}
           <NavLink href="/my-business" active={pathname === "/my-business"}>

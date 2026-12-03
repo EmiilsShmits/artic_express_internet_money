@@ -74,10 +74,8 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss03";
-    /* A little sky at the top of every screen, fading into white. */
+    /* White ground. The sky lives inside the cards. */
     background-color: #fff;
-    background-image: linear-gradient(180deg, var(--color-sky-low) 0, #fff 460px);
-    background-repeat: no-repeat;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
