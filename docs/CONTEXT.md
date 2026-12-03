@@ -51,6 +51,7 @@ These were said in the discussions and are not resolved.
 
 ## 5. Ideas on the table for giving more value
 Suggestions only. None of these is agreed.
+- **Show what a card is made of:** the sources, know-how, model and connections behind each card, as a picture for the pitch or a line on the card. Ideas and a menu of what a card could use: [card-ingredients.md](card-ingredients.md).
 - **A test for each feature:** if the owner pastes the same URL into a chat assistant, do they get most of it? If so, it adds little.
 - **Evidence instead of opinion:** each finding carries a source link and a date.
 - **Change over time:** show what changed since the last run. This would be the reason to subscribe.

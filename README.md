@@ -40,6 +40,7 @@ The shared data shape is `src/lib/contract.ts`. Details: [docs/SPEC.md](docs/SPE
 | docs/STATUS.md | What works right now |
 | docs/brief.md, docs/challenges/ | Hackathon rules, schedule, judging, track texts |
 | docs/CONTEXT.md | Where the team discussion stands. A snapshot, not decisions |
+| docs/card-ingredients.md | Ideas: what goes into a card and how to show it. Not decisions |
 | fixtures/ | Example report in the contract shape, for building screens before the backend works |
 | docs/reference/ | CREEM and Keenable API notes and live test results |
 | docs/archive/ | Material for ideas we are not building |
