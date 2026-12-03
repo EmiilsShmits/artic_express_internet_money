@@ -82,7 +82,7 @@ export default function FoundPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-4 pb-6 sm:px-6 lg:h-[calc(100svh-76px)] lg:flex-none">
+    <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-4 pb-6 sm:px-6 md:h-[calc(100svh-76px)] md:flex-none">
       <motion.h1
         className="py-3 text-center text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight sm:py-5"
         initial={{ opacity: 0, y: 10 }}
@@ -97,11 +97,11 @@ export default function FoundPage() {
       </motion.h1>
 
       {/* The cards grow out of the middle, where the loading circle was. */}
-      <div className={`grid min-h-0 flex-1 gap-4 sm:gap-5 ${top.length >= 3 ? "lg:grid-cols-3" : top.length === 2 ? "lg:grid-cols-2" : ""}`}>
+      <div className={`grid min-h-0 flex-1 gap-4 sm:gap-5 ${top.length >= 3 ? "md:grid-cols-3" : top.length === 2 ? "md:grid-cols-2" : ""}`}>
         {top.map(({ card, fix }, i) => (
           <motion.article
             key={fix.id}
-            className="sky-panel relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] p-7 sm:rounded-[36px] sm:p-10"
+            className="sky-panel relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] p-7 sm:rounded-[36px] lg:p-10"
             initial={{ opacity: 0, scale: 0.3, x: `${(1 - i) * (top.length >= 3 ? 100 : 0)}%`, borderRadius: 200 }}
             animate={{ opacity: 1, scale: 1, x: "0%", borderRadius: 36 }}
             transition={{ duration: 0.9, delay: i * 0.06, ease: EASE }}
