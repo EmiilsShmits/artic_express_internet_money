@@ -46,8 +46,9 @@ export const SAMPLE_PARTNERS: Partner[] = [
     does: "Turns your place into a 3D space people can walk through on their phone before they visit.",
     helpsWith: "Stand out",
     offer: "Example offer: 20% off your first 3D space",
-    // TODO: put the real Walksiin link here.
-    url: "",
+    url: "https://walksiin.com",
+    // The service's own preview picture, loaded from its site.
+    image: "https://walksiin.com/opengraph-image-xge9u7.jpg",
     tint: "lilac",
     icon: "cube",
   },

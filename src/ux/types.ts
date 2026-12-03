@@ -119,6 +119,8 @@ export interface Fix {
   diy?: DoItYourself;
   /** Real research: every page this is based on, with the date it was read. */
   sources?: { url: string; title?: string; date?: string }[];
+  /** Real research: a link that opens the page at the words we quoted, highlighted by the browser. */
+  showMe?: string;
   /** Real research: a ready change, such as a rewritten headline (before and after). */
   change?: { label: string; before?: string; after?: string; url?: string };
   /** Real research: a service that can help with this, with its link. */

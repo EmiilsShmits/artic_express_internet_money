@@ -237,6 +237,36 @@ export default function ResultsPage() {
         </section>
       )}
 
+      {/* Services that can take work off the owner's hands, with their offers. */}
+      {filter === "all" && partners.some((p) => !p.behindTheScenes) && (
+        <section className="mt-16">
+          <h2 className="text-[28px] font-semibold leading-tight">Rather not do it yourself?</h2>
+          <p className="mt-1 text-[16px] text-ink-soft">These helpers can do it for you.</p>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {partners
+              .filter((p) => !p.behindTheScenes)
+              .slice(0, 3)
+              .map((p, i) => (
+                <Reveal key={p.id} delay={i * 0.06} className="h-full">
+                  <PictureCard picture={<CardArt icon={p.icon} tint={p.tint} image={p.image} />}>
+                    <Eyebrow>{p.helpsWith}</Eyebrow>
+                    <h3 className="mt-2 text-[20px] font-semibold leading-tight">{p.name}</h3>
+                    <p className="mt-1.5 text-[15px] leading-snug text-ink-soft">{p.does}</p>
+                    <p className="mt-3 self-start rounded-full bg-butter px-3 py-1 text-[13px] font-semibold">{p.offer}</p>
+                    {p.url && (
+                      <div className="mt-auto pt-5">
+                        <Button href={p.url} external variant="soft">
+                          Visit {p.name} <Arrow className="size-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </PictureCard>
+                </Reveal>
+              ))}
+          </div>
+        </section>
+      )}
+
       {/* Keep watch */}
       <section className="sky-panel mt-16 flex flex-col items-start justify-between gap-5 rounded-card p-7 sm:flex-row sm:items-center">
         <div>

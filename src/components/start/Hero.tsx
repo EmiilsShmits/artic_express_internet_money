@@ -6,7 +6,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { startCheckup } from "@/ux/api";
 import { prettyWebsite, useSession } from "@/ux/session";
 import { Arrow, Sparkle } from "@/components/Doodles";
-import { SkyFrame } from "@/components/SkyFrame";
+import { LoaderCircle, SkyFrame } from "@/components/SkyFrame";
 import { Button, EASE } from "@/components/ui";
 
 /** The big line, word by word. The highlighted phrase stays in one piece so its colour runs across it. */
@@ -30,12 +30,12 @@ export function Hero() {
   const [focused, setFocused] = useState(false);
   const [hint, setHint] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  /** The card is closing into the circle, on the way to the research. */
+  /** The words are giving way to the circle, on the way to the research. */
   const [shrink, setShrink] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   // This screen is kept in the background after you leave it. Without this, coming
-  // back with the browser's Back button would show the card still closed.
+  // back with the browser's Back button would show the circle instead of the field.
   useLayoutEffect(
     () => () => {
       setLeaving(false);
@@ -73,11 +73,21 @@ export function Hero() {
       unlocked: session.unlocked,
     });
     setShrink(true);
-    window.setTimeout(() => router.push("/looking"), 720);
+    window.setTimeout(() => router.push("/looking"), 650);
   };
 
   return (
-    <SkyFrame shrink={shrink}>
+    <SkyFrame>
+      {shrink && (
+        <motion.div
+          className="absolute inset-0"
+          initial={{ opacity: 0, scale: 0.3 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.55, ease: EASE }}
+        >
+          <LoaderCircle percent={0} />
+        </motion.div>
+      )}
       <motion.div
         className="relative z-10 flex w-full max-w-[860px] flex-col items-center text-center"
         animate={{ opacity: shrink ? 0 : 1, scale: shrink ? 0.94 : 1 }}
@@ -87,12 +97,34 @@ export function Hero() {
           {LINE.map((w, i) => (
             <Fragment key={w.text}>
               <motion.span
-                className={`inline-block whitespace-nowrap ${w.accent ? "text-sky-gradient" : ""}`}
+                className={`relative inline-block whitespace-nowrap ${w.accent ? "text-sky-gradient text-sky-shine" : ""}`}
                 initial={{ opacity: 0, y: 26, filter: "blur(10px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 transition={{ duration: 0.9, delay: 0.1 + i * 0.09, ease: EASE }}
               >
                 {w.text}
+                {w.accent && (
+                  // A hand-drawn line that draws itself under the highlighted words.
+                  <svg
+                    viewBox="0 0 300 14"
+                    preserveAspectRatio="none"
+                    className="absolute inset-x-0 -bottom-[0.06em] h-[0.16em] w-full overflow-visible"
+                    aria-hidden
+                  >
+                    <motion.path
+                      d="M3 9 C 60 2, 120 12, 175 6 S 265 3, 297 8"
+                      fill="none"
+                      stroke="var(--color-accent)"
+                      strokeOpacity="0.55"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.9, delay: 1.05, ease: EASE }}
+                    />
+                  </svg>
+                )}
               </motion.span>
               {/* The space sits between the words: inside an inline block it would be dropped. */}
               {i < LINE.length - 1 ? " " : ""}
