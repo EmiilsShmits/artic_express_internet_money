@@ -45,7 +45,11 @@ Locally, with no keys (`npm install`, `npm run dev`):
   dublinertoolo.fi: 33 s, 9 findings, each with evidence and "Help me fix this"; none with only "Write this for me".
   "Help me fix this" run once on a website finding (WordPress, outside agency): three options came back in about 20 s,
   with the Lovable link and the WhatsApp, Gmail and calendar buttons. The links themselves were not opened.
-  The image before the merge is kept on the server as `checkup:prev`.
+  Since 17:27 the server runs the merge with `olaf/simple-design` (commit b411d15): the new start, looking, found and results screens,
+  with the CREEM step, the demo button and the evidence clippings kept. Checked on the live address with fatlizard.fi: 53 s, 12 findings,
+  all 12 with a clipping, 11 with "Help me fix this"; found screen shows the CREEM line; the demo button opens the results.
+  Not checked after this merge: the click through to the CREEM page, the Helpers page, phone width.
+  The image before this merge (2b9e0d6) is kept on the server as `checkup:prev`.
   Taken from main's research code (not merged): a check in code that a profile, listing or review page names this business,
   a list of directory sites that cannot be competitors, blocked-page detection, links to the owner's customer pages,
   published dates from search, and the search result's text as evidence when a site blocks the read.
