@@ -1,0 +1,40 @@
+{
+  "_note": "Placeholder data that shows the report shape from docs/SPEC.md (contract DRAFT v0). The content is made up and says nothing about what the product will offer.",
+  "id": "example",
+  "status": "done",
+  "progress": [
+    { "label": "Reading your website", "done": true },
+    { "label": "Looking around your area", "done": true },
+    { "label": "Writing your results", "done": true }
+  ],
+  "input": { "url": "https://example.com", "instagram": "example" },
+  "business": { "name": "Example Business", "summary": "Placeholder summary of the business." },
+  "sections": [
+    {
+      "id": "section-a",
+      "title": "Section A",
+      "summary": "2 things found",
+      "findings": [
+        {
+          "id": "a1",
+          "title": "Example finding shown for free",
+          "free": true,
+          "detail": "Placeholder explanation of the finding.",
+          "sources": [{ "url": "https://example.com/page", "title": "Example source", "date": "2026-12-03" }],
+          "fix": { "label": "Suggested text", "before": "Old text", "after": "New text" }
+        },
+        { "id": "a2", "title": "Example locked finding", "free": false }
+      ]
+    },
+    {
+      "id": "section-b",
+      "title": "Section B",
+      "summary": "1 idea found",
+      "findings": [
+        { "id": "b1", "title": "Example locked finding with a partner", "free": false }
+      ]
+    }
+  ],
+  "unlocked": false,
+  "createdAt": "2026-12-03T12:00:00+02:00"
+}

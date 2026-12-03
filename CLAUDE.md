@@ -12,7 +12,10 @@
   If a task changes scope, say so explicitly and propose the SPEC.md change (see Team). Don't silently drift.
 - docs/STATUS.md — what actually works right now. Update it after each milestone.
 - docs/brief.md — hackathon rules, schedule, judging.
-- docs/ideas/ — each teammate's pre-decision ideas. NOT requirements, not decisions; don't build from them unless SPEC.md says so.
+  Sections are marked FIXED, DRAFT or OPEN. Don't build on an OPEN section; ask its owner.
+- docs/CONTEXT.md — where the team discussion stands. A snapshot, NOT decisions and NOT requirements. Read it to understand the product; build only from SPEC.md.
+- docs/reference/ — CREEM and Keenable API notes and live test results.
+- docs/archive/ — material for ideas we are not building. Ignore it.
 
 ## Rules (from the organizers)
 - Everything is built during the event. Credit every open-source library, API and model in README.md.
