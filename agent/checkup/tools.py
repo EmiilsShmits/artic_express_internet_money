@@ -2,12 +2,14 @@
 The tools the agents can call. Every look at the web goes through Keenable, and every finding
 goes through record_finding, which refuses a finding whose quote is not on a page that was read.
 """
+import asyncio
 import re
+from urllib.parse import urljoin
 
 from google.adk.tools import ToolContext
 
 from . import keenable, settings
-from .run import RUNS, Page, Run, host_of, page_key, plain
+from .run import BLOCKED, CUSTOMER_PAGE, LISTING, MARKDOWN_LINK, RUNS, Page, Run, host_of, page_key, plain
 
 # The four researchers. The key is the agent's name and the id of its card; the value is the card's title.
 SECTIONS = {
@@ -43,33 +45,83 @@ def _spend(run: Run, who: str) -> str | None:
     return None
 
 
-async def load_page(run: Run, url: str) -> Page | str:
-    """Reads one page (live first, then Keenable's stored copy) and keeps it for the quote check."""
-    known = run.pages.get(page_key(url))
-    if known:
-        return known
-    problem = "could not be read"
-    for live in (True, False):
+def _usable(run: Run, url: str, page: dict, live: bool) -> Page | str:
+    """A page Keenable returned, or the reason it is no evidence."""
+    text = page["content"]
+    if len(text) < 80:
+        return "the page had almost no text"
+    if BLOCKED.search(text.lstrip(" #\n")[:200]):
+        return "the site blocked the read or the page does not exist"
+    if "instagram.com" in host_of(page["url"]) and LOGIN_WALL.search(text[:1500]):
+        return "Instagram shows a login wall here"
+    return Page(url=page["url"], title=page["title"], text=text, read_on=run.today() if live else None)
+
+
+async def _read(run: Run, url: str) -> Page | str:
+    """
+    Reads one page. The live read starts first; if it has not answered after a few seconds,
+    Keenable's stored copy is asked for as well, and the first usable answer wins (live preferred).
+    """
+    async def attempt(live: bool) -> Page | str:
         try:
-            page = await keenable.fetch(url, live)
-        except Exception as error:  # noqa: BLE001 - any failure means: try the other way, then give up
-            problem = str(error)[:160]
-            continue
-        text = page["content"]
-        if len(text) < 80:
-            problem = "the page had almost no text"
-            continue
-        if "instagram.com" in host_of(page["url"]) and LOGIN_WALL.search(text[:1500]):
-            return "Instagram shows a login wall here. This page cannot be read."
-        saved = Page(url=page["url"], title=page["title"], text=text, read_on=run.today() if live else None)
-        run.pages[page_key(url)] = saved
-        run.pages[page_key(page["url"])] = saved
-        return saved
+            return _usable(run, url, await keenable.fetch(url, live), live)
+        except Exception as error:  # noqa: BLE001 - any failure means: the other way decides
+            return str(error)[:160]
+
+    live = asyncio.create_task(attempt(True))
+    done, _ = await asyncio.wait({live}, timeout=settings.LIVE_HEAD_START)
+    if done and isinstance(live.result(), Page):
+        return live.result()
+    stored = asyncio.create_task(attempt(False))
+    problem = "could not be read"
+    pending = {live, stored}
+    while pending:
+        done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+        for task in done:
+            result = task.result()
+            if isinstance(result, Page):
+                for other in pending:
+                    other.cancel()
+                return result
+            problem = result
     return f"This page could not be read ({problem})."
 
 
+async def load_page(run: Run, url: str) -> Page | str:
+    """Reads one page once and keeps it for the quote check. A second request for the same page waits for the first."""
+    key = page_key(url)
+    known = run.pages.get(key)
+    if known:
+        return known
+    task = run.loading.get(key)
+    if not task:
+        task = run.loading[key] = asyncio.create_task(_read(run, url))
+    page = await asyncio.shield(task)
+    if isinstance(page, Page):
+        run.pages[key] = page
+        run.pages[page_key(page.url)] = page
+    return page
+
+
+def site_links(page: Page, limit: int = 12) -> list[str]:
+    """Links on a page that stay on the same website, the pages where customers choose, book or buy first."""
+    own = host_of(page.url)
+    seen: dict[str, bool] = {}
+    for raw in MARKDOWN_LINK.findall(page.text):
+        link = urljoin(page.url, raw).split("#")[0]
+        if not link.startswith("http") or host_of(link) != own or page_key(link) == page_key(page.url):
+            continue
+        if re.search(r"\.(jpe?g|png|gif|webp|svg|css|js|ico)(\?|$)", link, re.I):
+            continue
+        seen.setdefault(link, bool(CUSTOMER_PAGE.search(link)))
+    return sorted(seen, key=lambda link: not seen[link])[:limit]
+
+
 async def search_web(query: str, tool_context: ToolContext, site: str = "") -> dict:
-    """Searches the web and returns up to 6 results (url, title, snippet).
+    """Searches the web and returns up to 8 results.
+
+    Each result has url, title, snippet, published (a date, when known), names_business (true when the result
+    names this business or links to its website) and kind ("own website", "listing or social", "other website").
 
     Args:
         query: What to look for, in plain words. Include the business name and the city.
@@ -81,9 +133,22 @@ async def search_web(query: str, tool_context: ToolContext, site: str = "") -> d
         return {"error": refused}
     _progress(run, who, f"searching {site or 'the web'}")
     try:
-        return {"results": await keenable.search(query, site.strip())}
+        results = await keenable.search(query, site.strip())
     except Exception as error:  # noqa: BLE001
         return {"error": f"The search failed ({str(error)[:120]}). Try other words or move on."}
+    own = host_of(run.url)
+    for result in results:
+        site_host = host_of(result["url"])
+        result["names_business"] = run.names_business(f"{result['title']} {result['snippet']}", result["url"])
+        result["kind"] = "own website" if site_host == own else "listing or social" if LISTING.search(site_host) else "other website"
+        if not result["published"]:
+            del result["published"]
+        # The search result's own text is evidence too, for sites that block a direct read.
+        text = f"{result['title']}\n{result['snippet']}"
+        if len(result["snippet"]) >= 40:
+            run.snippets.setdefault(page_key(result["url"]), Page(
+                url=result["url"], title=result["title"] or site_host, text=text, read_on=result.get("published"), snippet=True))
+    return {"results": results}
 
 
 async def read_page(url: str, tool_context: ToolContext) -> dict:
@@ -102,13 +167,21 @@ async def read_page(url: str, tool_context: ToolContext) -> dict:
     _progress(run, who, f"reading {host_of(url)}")
     page = await load_page(run, url)
     if isinstance(page, str):
+        snippet = run.snippets.get(page_key(url))
+        if snippet:
+            return {"error": page, "search_result_text": snippet.text,
+                    "note": "The page itself is blocked. You may quote from search_result_text in a finding for this address."}
         return {"error": page}
+    moved = host_of(page.url) != host_of(url)
     return {
         "url": page.url,
         "title": page.title,
         "read_today": bool(page.read_on),
+        "names_business": run.names_business(f"{page.title} {page.text}", page.url),
+        **({"note": f"The address led to another website: {host_of(page.url)}."} if moved else {}),
         "text": page.text[: settings.PAGE_CHARS],
         "cut_off": len(page.text) > settings.PAGE_CHARS,
+        "more_pages_of_this_site": site_links(page),
         "social_links": sorted(set(SOCIAL_LINK.findall(page.text)))[:8],
     }
 
@@ -140,9 +213,16 @@ def record_finding(
     mine = [finding for finding in run.findings if finding["section"] == who]
     if len(mine) >= settings.FINDINGS_PER_SPECIALIST:
         return {"ok": False, "error": "You have recorded enough findings. Finish now."}
-    page = run.pages.get(page_key(source_url))
+    page = run.pages.get(page_key(source_url)) or run.snippets.get(page_key(source_url))
     if not page:
         return {"ok": False, "error": "That page has not been read. Read it with read_page first, then quote from it."}
+    own = host_of(run.url)
+    source_host = host_of(page.url)
+    if who == "competitors":
+        if source_host == own or LISTING.search(source_host):
+            return {"ok": False, "error": "A competitor finding must quote the competitor's own website, not a directory, a social network or the owner's site."}
+    elif who in ("social", "reviews") and not run.names_business(f"{page.title} {page.text}", page.url):
+        return {"ok": False, "error": "That page does not name this business or link to its website, so it may be about another business with a similar name. Leave it out."}
     quote = " ".join(quote.split())
     if not 8 <= len(quote) <= 240:
         return {"ok": False, "error": "The quote must be 8 to 200 characters."}
@@ -189,6 +269,7 @@ def save_profile(
         "summary": summary.strip()[:400],
         "social_links": [link for link in (social_links or []) if link.startswith("http")][:8],
     }
+    run.mark("profile")
     return {"ok": True}
 
 
@@ -205,4 +286,5 @@ def set_plan(order: list[str], headline: str, tool_context: ToolContext) -> dict
     if not kept:
         return {"ok": False, "error": "None of these ids exist. Use the ids from the list."}
     run.plan = {"order": kept, "headline": headline.strip()[:300]}
+    run.mark("plan")
     return {"ok": True}

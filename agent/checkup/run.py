@@ -25,12 +25,46 @@ def plain(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+# Directories, maps, social networks and marketplaces: never a competitor's own website.
+LISTING = re.compile(
+    r"(^|\.)(google|facebook|instagram|tiktok|linkedin|youtube|x|twitter|tripadvisor|yelp|foursquare|wolt|foodora|bolt|"
+    r"fresha|treatwell|booksy|trustpilot|keenable|wikipedia|reddit|pinterest|apple|bing|yellowpages|finder|fonecta|"
+    r"teatmik|inforegister|visittallinn|visitestonia|myhelsinki|timeout|restaurantguru|thefork|lonelyplanet|booking|"
+    r"airbnb|untappd|eat|menu|kartta)\."
+)
+
+# What a blocked or missing page starts with. Such a page is no evidence.
+BLOCKED = re.compile(
+    r"^(access denied|403 forbidden|404 not found|page not found|just a moment|checking your browser|"
+    r"attention required|verify you are human|are you a robot|enable javascript)\b", re.I
+)
+
+# Pages of the owner's own site where customers choose, book or buy.
+CUSTOMER_PAGE = re.compile(
+    r"book|reserv|menu|service|pricing|price|shop|product|collection|offer|contact|hours|event|lunch|food|drink|"
+    r"tuote|kauppa|hinnasto|palvelu|ajanvaraus|yhteys|varaa|ruoka|juoma|lounas|tapahtum|aukiolo", re.I
+)
+MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^\s)]+)\)")
+
+
+def letters(text: str) -> str:
+    """Only letters and digits, lower case: "Psh-ka" and "PSH KA" become the same."""
+    return re.sub(r"[\W_]+", "", text.lower())
+
+
+def mentions(text: str, name: str) -> bool:
+    """True when the text names the business, however it is spaced or hyphenated."""
+    wanted = letters(re.sub(r"^(the|a)\s+", "", name.strip(), flags=re.I))
+    return len(wanted) >= 3 and wanted in letters(text)
+
+
 @dataclass
 class Page:
     url: str
     title: str
     text: str
     read_on: str | None  # set when the page was read live today
+    snippet: bool = False  # only the search result's short text, not the page itself
 
 
 @dataclass
@@ -41,6 +75,10 @@ class Run:
     started: float = field(default_factory=time.time)
     status: str = "running"  # running | done | failed
     pages: dict[str, Page] = field(default_factory=dict)
+    snippets: dict[str, Page] = field(default_factory=dict)  # search results, usable as evidence when a page is blocked
+    preread: set[str] = field(default_factory=set)  # addresses of the owner's pages read before the researchers start
+    loading: dict[str, asyncio.Task] = field(default_factory=dict)  # pages being read right now, so nobody reads one twice
+    marks: dict[str, float] = field(default_factory=dict)  # when each step ended, in seconds from the start
     findings: list[dict] = field(default_factory=list)
     web_calls: dict[str, int] = field(default_factory=dict)
     model_calls: int = 0
@@ -53,6 +91,21 @@ class Run:
 
     def seconds(self) -> float:
         return time.time() - self.started
+
+    def mark(self, step: str) -> None:
+        self.marks.setdefault(step, round(self.seconds(), 1))
+
+    def names_business(self, text: str, url: str = "") -> bool:
+        """True when a page or search result is about this business: it names it or links to its website."""
+        own = host_of(self.url)
+        if url and host_of(url) == own:
+            return True
+        label = own.split(".")[0]
+        haystack = f"{text} {url}"
+        if own in haystack.lower() or (len(label) >= 5 and label in letters(haystack)):
+            return True
+        name = self.profile.get("name") or ""
+        return bool(name) and mentions(haystack, name)
 
     def emit(self, event: dict) -> None:
         self.events.append(event)

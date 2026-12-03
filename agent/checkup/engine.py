@@ -7,9 +7,9 @@ from google.adk.runners import InMemoryRunner
 from google.genai import types
 
 from . import settings
-from .run import Run, host_of
+from .run import CUSTOMER_PAGE, Run, host_of
 from .team import build_team
-from .tools import SECTIONS, load_page
+from .tools import SECTIONS, SOCIAL_LINK, load_page, site_links
 
 log = logging.getLogger("checkup")
 
@@ -64,7 +64,24 @@ async def execute(run: Run) -> None:
         if isinstance(home, str):
             raise RuntimeError(f"We could not read {run.url}. {home}")
 
-        runner = InMemoryRunner(agent=build_team(), app_name="checkup")
+        run.mark("front page")
+        # While the first model call works out who the business is, read what the researchers will want first:
+        # the owner's pages where customers choose, book or buy, and the social profiles the front page links to.
+        own_pages = [link for link in site_links(home) if CUSTOMER_PAGE.search(link)][:3]
+        run.preread.update(own_pages)
+        socials = sorted(set(SOCIAL_LINK.findall(home.text)))[:3]
+        warm = [asyncio.create_task(load_page(run, link)) for link in own_pages + socials]
+
+        async def own_pages_read(callback_context) -> None:  # noqa: ANN001 - runs when the profiler is done
+            pending = warm[: len(own_pages)]
+            if pending:
+                await asyncio.wait(pending, timeout=6)
+            for link, task in zip(own_pages, pending):
+                if task.done() and not task.cancelled() and not isinstance(task.result(), str):
+                    run.preread.add(task.result().url)
+            run.mark("own pages")
+
+        runner = InMemoryRunner(agent=build_team(after_profile=own_pages_read), app_name="checkup")
         session = await runner.session_service.create_session(app_name="checkup", user_id="owner", state={"run_id": run.id})
         message = types.Content(role="user", parts=[types.Part(text=(
             f"Check-up for the business at {run.url}\n\n"
@@ -89,8 +106,8 @@ async def execute(run: Run) -> None:
             raise RuntimeError("The research did not produce any findings.")
         run.result = result
         run.status = "done"
-        log.info("[run %s] done in %.0fs: %d findings, %d web calls, %d model calls, planned=%s", run.id, run.seconds(),
-                 len(run.findings), sum(run.web_calls.values()), run.model_calls, bool(run.plan))
+        log.info("[run %s] done in %.0fs: %d findings, %d web calls, %d model calls, planned=%s, steps ended at %s", run.id, run.seconds(),
+                 len(run.findings), sum(run.web_calls.values()), run.model_calls, bool(run.plan), run.marks)
         run.emit({"type": "done", "result": result, "stats": {
             "seconds": round(run.seconds()), "findings": len(run.findings),
             "webCalls": sum(run.web_calls.values()), "modelCalls": run.model_calls, "planned": bool(run.plan)}})

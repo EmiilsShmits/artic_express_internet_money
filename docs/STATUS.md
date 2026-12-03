@@ -28,6 +28,12 @@ Locally, with no keys (`npm install`, `npm run dev`):
   Inference; planner: Claude. Every finding's quote is checked against a page read through Keenable.
   Run 1 (dublinertoolo.fi, direct): 79 s, 16 findings, 48 web calls, 42 model calls.
   Run 2 (fatlizard.fi, through the screens, web → worker → agent process, 16:00): 111 s, 15 findings, 34 web calls.
+  Since 16:34 the agent team calls Claude through the Anthropic SDK (Haiku 5.5 for research, Sonnet 5.5 for the plan, no thinking)
+  and reads the owner's key pages and linked social profiles before the researchers start. Two local runs at the same time:
+  dublinertoolo.fi 46 s / 15 findings, fatlizard.fi 42 s / 9 findings. Fewer findings on some sites than with the slower setup.
+  Taken from main's research code (not merged): a check in code that a profile, listing or review page names this business,
+  a list of directory sites that cannot be competitors, blocked-page detection, links to the owner's customer pages,
+  published dates from search, and the search result's text as evidence when a site blocks the read.
   Agent process stopped: the built-in agents took over (16:01). Not yet checked by a person: whether every social
   profile and listing the agents used belongs to the right business.
 

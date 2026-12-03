@@ -34,13 +34,18 @@ async def _post(kind: str, body: dict, timeout: float) -> dict:
     raise RuntimeError(f"Keenable {kind} failed")
 
 
-async def search(query: str, site: str = "", max_results: int = 6) -> list[dict]:
+async def search(query: str, site: str = "", max_results: int = 8) -> list[dict]:
     body = {"query": query, "max_results": max_results}
     if site:
         body["site"] = site
     data = await _post("search", body, 20)
     return [
-        {"url": item["url"], "title": item.get("title") or "", "snippet": (item.get("snippet") or "")[:300]}
+        {
+            "url": item["url"],
+            "title": item.get("title") or "",
+            "snippet": (item.get("snippet") or item.get("description") or "")[:500],
+            "published": str(item.get("published_at") or item.get("publishedAt") or item.get("published") or "")[:10],
+        }
         for item in data.get("results") or []
         if item.get("url")
     ]
@@ -51,7 +56,7 @@ async def fetch(url: str, live: bool) -> dict:
     body: dict = {"urls": [url]}
     if live:
         body["retrieval"] = {"max_age_hours": 0}
-    data = await _post("fetch", body, 12 if live else 25)
+    data = await _post("fetch", body, 10 if live else 20)
     page = (data.get("results") or [None])[0]
     if not page:
         raise RuntimeError("Keenable returned nothing")

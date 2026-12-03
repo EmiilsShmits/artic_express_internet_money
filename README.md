@@ -53,6 +53,6 @@ Open-source libraries, APIs and models used are listed here as they are added.
 - Claude (Anthropic) — coding agent and LLM
 - Motion (animations) — https://motion.dev
 - Google Agent Development Kit (ADK, the agent team in `agent/`) — https://github.com/google/adk-python
-- LiteLLM (model connections inside ADK), FastAPI, Uvicorn and HTTPX (the agent process's service)
-- DeepSeek V4.1 Flash 1017, served by Verda Inference (the agents' fast model) — https://verda.com
+- Anthropic Python SDK (how the agent team calls Claude Haiku 5.5 and Claude Sonnet 5.5), FastAPI, Uvicorn and HTTPX (the agent process's service)
+- LiteLLM and DeepSeek V4.1 Flash 1017 on Verda Inference (optional second model for the agents) — https://verda.com
 - Fraunces and Inter typefaces (Google Fonts, SIL Open Font License)
