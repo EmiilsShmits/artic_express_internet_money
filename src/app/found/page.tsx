@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { getFindings, getPartners, openResults, priceFor } from "@/ux/api";
+import { getFindings, getPartners, openResults, paymentIsReal, priceFor } from "@/ux/api";
 import { BRAND } from "@/ux/brand";
 import { LiveError } from "@/ux/live";
 import { useSession } from "@/ux/session";
@@ -23,6 +23,16 @@ export default function FoundPage() {
   const [opening, setOpening] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const pay = BRAND.payments;
+  /** True when opening costs money: the server has a CREEM key. */
+  const [realPay, setRealPay] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void paymentIsReal().then((real) => alive && setRealPay(real));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -82,7 +92,8 @@ export default function FoundPage() {
     setOpening(true);
     setOpenError(null);
     try {
-      await openResults(session.checkupId);
+      // With a CREEM key the browser now leaves for the payment page and comes back on /pay/done.
+      if ((await openResults(session.checkupId)) === "paying") return;
       update({ unlocked: Array.from(new Set([...session.unlocked, ...cards.map((c) => c.id)])), picked: [] });
       router.push("/results");
     } catch (error) {
@@ -201,11 +212,16 @@ export default function FoundPage() {
               </Button>
             ) : (
               <Button onClick={openAll} size="lg" className="!h-12" disabled={opening}>
-                {opening ? "Opening…" : `Open all ${totals.things} results`}
+                {opening ? (realPay ? "Going to payment…" : "Opening…") : `Open all ${totals.things} results`}
                 <Arrow className="size-[18px]" />
               </Button>
             )}
           </motion.div>
+          {realPay && !everythingOpen && (
+            <p className="pointer-events-auto rounded-full bg-white/90 px-3 py-1 text-[12.5px] font-medium text-ink-soft shadow-card backdrop-blur">
+              One payment opens everything · secure checkout by CREEM
+            </p>
+          )}
         </div>
       )}
 

@@ -13,7 +13,7 @@ before this branch met the pipeline: its data shapes and endpoints are not the o
 | 4 | `/results` | The plan: each finding with what we saw, before/after, every source with its date, the partner link, and the agent's help button |
 | 5 | `/my-business`, `/partners` | Dashboard and helpers (sample data for now) |
 
-`/pay`, `/pay/demo`, `/pay/done` exist but are skipped while payment is off. `/r/<id>` (the pipeline's own placeholder screens) still works.
+`/pay` and `/pay/demo` (pick and pay per card) exist but are skipped. `/pay/done` is where CREEM sends the owner back to. `/r/<id>` (the pipeline's own placeholder screens) still works.
 
 ## Where things are
 | Path | What |
@@ -27,8 +27,10 @@ before this branch met the pipeline: its data shapes and endpoints are not the o
 | `src/screens/HelpPanel.tsx` | The agent's questions and result, restyled; logic unchanged |
 
 ## Rules the screens follow
-- **Payment is off** (`BRAND.payments = false`): "Open all results" uses the pipeline's test unlock (`/api/dev/pay`).
-  That only works while no CREEM key is set. Turn payment on later in `src/ux/brand.ts`.
+- **One payment opens the whole plan.** "Open all results" asks the server (`openResults` in `src/ux/api.ts`):
+  without a CREEM key the pipeline's test unlock (`/api/dev/pay`) opens everything for free; with a CREEM key the
+  browser goes to the CREEM checkout and comes back on `/pay/done`, which waits until the server has confirmed the payment.
+  Picking and paying per card (`BRAND.payments = true`, the `/pay` screens) is still a demo on sample prices.
 - **Locked or open comes from the server** (`report.unlocked`), never from the browser.
 - **No invented numbers on real results.** Gains, prices, totals and the research counters show only for the sample café.
 - **The sample café never touches the network.** "Try it with a sample café" runs on `src/ux/sample-data.ts`.

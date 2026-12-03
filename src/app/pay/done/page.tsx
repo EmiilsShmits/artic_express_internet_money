@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Where the payment page sends the owner back to.
- * It asks which cards are now paid for, opens them, and moves on to the plan.
+ * Where the payment page sends the owner back to (CREEM returns to `/r/<id>`, which passes on to here).
+ * It asks the server which cards are now paid for, opens them, and moves on to the plan.
  */
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -34,9 +34,13 @@ function PaymentDoneScreen() {
   useEffect(() => {
     if (!ready || asked.current) return;
     asked.current = true;
-    confirmPayment(session.checkupId, session.picked).then((paid) => {
+    // Coming back from CREEM the address names the check-up (`?checkup=<id>`), so this also works
+    // in a browser that does not remember the visit.
+    const fromLink = new URLSearchParams(window.location.search).get("checkup");
+    const checkupId = fromLink || session.checkupId;
+    confirmPayment(checkupId, session.picked).then((paid) => {
       const unlocked = Array.from(new Set([...session.unlocked, ...paid]));
-      update({ unlocked, picked: [] });
+      update({ unlocked, picked: [], ...(fromLink ? { checkupId: fromLink } : {}) });
       setState(unlocked.length > 0 ? "open" : "nothing");
     });
   }, [ready, session.checkupId, session.picked, session.unlocked, update]);
@@ -110,7 +114,9 @@ function PaymentDoneScreen() {
       {state === "nothing" && (
         <>
           <h1 className="text-[36px] font-semibold leading-tight">Nothing to open yet.</h1>
-          <p className="mt-3 text-[18px] text-ink-soft">Pick what you want to see first.</p>
+          <p className="mt-3 text-[18px] text-ink-soft">
+            We could not see a finished payment. If you paid, wait a moment and open your results again.
+          </p>
           <div className="mt-7">
             <Button href="/found" size="lg">
               See what we found

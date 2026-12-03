@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { startCheckup } from "@/ux/api";
+import { paymentIsReal, startCheckup } from "@/ux/api";
 import { BRAND } from "@/ux/brand";
 import { SAMPLE_BUSINESS } from "@/ux/sample-data";
 import { prettyWebsite, useSession } from "@/ux/session";
@@ -40,6 +40,15 @@ export function Hero() {
   const [formScope, animateForm] = useAnimate();
 
   const [website, setWebsite] = useState("");
+  /** True when the server takes real payment (a CREEM key is set). */
+  const [realPay, setRealPay] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void paymentIsReal().then((real) => alive && setRealPay(real));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [extras, setExtras] = useState<Record<Extra, string>>({ instagram: "", maps: "", notes: "" });
   const [open, setOpen] = useState<Extra[]>([]);
   const [focused, setFocused] = useState(false);
@@ -280,7 +289,11 @@ export function Hero() {
           {[
             "Looking is free",
             "Takes a few minutes",
-            BRAND.payments ? "Pay only for the results you pick" : "Every result is open for now",
+            BRAND.payments
+              ? "Pay only for the results you pick"
+              : realPay
+                ? "One payment opens your whole plan"
+                : "Every result is open for now",
           ].map((t) => (
             <li key={t} className="flex items-center gap-1.5">
               <span className="grid size-[18px] place-items-center rounded-full bg-leaf-soft text-leaf">

@@ -8,7 +8,8 @@
  *   so the design can be shown without the network. No invented website is
  *   ever sent to the research.
  *
- * Past check-ups, helpers, the monthly watch and payment still answer from
+ * Payment: `openResults` and `confirmPayment` use the pipeline's checkout (CREEM when a key is set).
+ * Past check-ups, helpers, the monthly watch and the pick-and-pay screens (`/pay`) still answer from
  * sample data: the pipeline has no endpoint for them yet.
  */
 import { requestHelp } from "@/lib/client";
@@ -173,28 +174,58 @@ export async function getFindings(checkupId?: string | null): Promise<Findings> 
   return toFindings(report);
 }
 
-/**
- * Opens every result without paying, while payment is off (`BRAND.payments`).
- * Uses the pipeline's test unlock, which only exists while no CREEM key is set.
- */
-export async function openResults(checkupId: string | null): Promise<void> {
-  if (isSample(checkupId)) {
-    await wait(400);
-    return;
-  }
+/** What opening did: the results are open now, or the browser is leaving for the payment page. */
+export type OpenOutcome = "open" | "paying";
+
+/** The pipeline's test unlock. It exists only while no CREEM key is set (then the server answers 404). */
+async function testUnlock(checkupId: string): Promise<"open" | "not-offered"> {
   const response = await fetch("/api/dev/pay", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ reportId: checkupId }),
   });
-  if (response.ok) return;
+  if (response.ok) return "open";
   const message = await readError(response);
-  if (response.status === 404 && message !== "Report not found.") {
-    throw new Error(
-      "Results open for free only in test mode. Take the CREEM key out of .env, or turn payment on.",
-    );
-  }
+  if (response.status === 404 && message !== "Report not found.") return "not-offered";
   throw new Error(message === "Report not found." ? "We couldn't find this check-up. Please start a new one." : message);
+}
+
+/** True when the server takes real payment (a CREEM key is set). Read from /api/health. */
+export async function paymentIsReal(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    return response.ok && ((await response.json()) as { payment?: string }).payment === "creem";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Opens every result of a check-up. The server decides how:
+ * - no CREEM key: the pipeline's test unlock opens them at once ("open");
+ * - with a CREEM key: the browser goes to the CREEM payment page ("paying"). CREEM sends the owner
+ *   back to `/r/<id>`, which passes them on to `/pay/done`, where `confirmPayment` checks the payment.
+ */
+export async function openResults(checkupId: string | null): Promise<OpenOutcome> {
+  if (isSample(checkupId)) {
+    await wait(400);
+    return "open";
+  }
+  const id = checkupId as string;
+  if ((await testUnlock(id)) === "open") return "open";
+
+  const response = await fetch("/api/checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reportId: id, plan: "unlock" }),
+  });
+  if (!response.ok) {
+    const message = await readError(response);
+    if (response.status === 409 && message.includes("already unlocked")) return "open";
+    throw new Error(message);
+  }
+  window.location.assign(((await response.json()) as { checkoutUrl: string }).checkoutUrl);
+  return "paying";
 }
 
 /**
@@ -221,9 +252,12 @@ export async function createCheckout(req: CheckoutRequest): Promise<CheckoutSess
   return { url: "/pay/demo" };
 }
 
+const PAYMENT_CHECKS = 20; // about 30 seconds
+
 /**
- * GET /api/checkups/:id/unlocked → string[] of card ids.
- * Real backend: the Creem webhook marks cards as paid; this reads them.
+ * Called on `/pay/done`, where the payment page sends the owner back to. Returns the ids of the cards that are open.
+ * A real check-up opens as a whole (the pipeline has one unlock per report): the server asks CREEM
+ * whether the checkout was paid (`?confirm=1`) and only then opens it. The return itself proves nothing.
  * In the demo the browser remembers what was picked, so this echoes it back.
  */
 export async function confirmPayment(
@@ -234,9 +268,22 @@ export async function confirmPayment(
     await wait(900);
     return pickedCardIds;
   }
-  // A real check-up opens as a whole (the pipeline has one unlock per report).
-  await openResults(checkupId);
-  return (await getFindings(checkupId)).cards.map((card) => card.id);
+  const id = checkupId as string;
+  // Without a CREEM key there is nothing to pay: the test unlock opens it.
+  await testUnlock(id).catch(() => "not-offered");
+
+  for (let check = 0; check < PAYMENT_CHECKS; check += 1) {
+    const response = await fetch(`/api/reports/${encodeURIComponent(id)}?confirm=1`, { cache: "no-store" }).catch(
+      () => null,
+    );
+    if (response?.status === 404) return [];
+    if (response?.ok) {
+      const report = (await response.json()) as Report;
+      if (report.unlocked) return toFindings(report).cards.map((card) => card.id);
+    }
+    await wait(POLL_MS);
+  }
+  return [];
 }
 
 /** POST /api/watch → { url } for the monthly plan (a Creem subscription). */
