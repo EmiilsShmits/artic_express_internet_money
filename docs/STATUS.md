@@ -50,6 +50,8 @@ Locally, with no keys (`npm install`, `npm run dev`):
   One container (`Dockerfile`, image built on the server from commit 7fcdd59) with three processes: web, worker, agent team. Caddy in front gives https.
   Checked there: a check-up of dublinertoolo.fi through the screens (90 s, 15 findings, agent team in the worker); CREEM test checkout is created and the return route leads to `/pay/done`.
   Not checked there: paying on the CREEM page and the opened plan after it; the CREEM webhook (no webhook secret set).
+  Since 16:23 the server runs commit 8b5e912 with `FREE_TRIAL=on`: reports open without payment, nobody is sent to CREEM. Checked through the screens with fatlizard.fi (111 s, 16 findings, plan opens in full).
+  To take payment through CREEM again: remove the `FREE_TRIAL=on` line from `/etc/app/env` on the server and start the container again.
   CREEM refuses a return address that is a bare IP number, so the app needs a name: `APP_URL` is set on the server.
 - No size cap on request bodies of the POST routes.
 
