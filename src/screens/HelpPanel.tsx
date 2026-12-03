@@ -1,7 +1,7 @@
 "use client";
 /**
  * HELP PANEL: the "get help" button on one finding, and everything that follows it. Owner: UX.
- * Sits inside a finding on the results screen. Placeholder look: restyle freely, keep the props.
+ * Sits inside a fix on the plan screen (src/components/results/FixRow.tsx). Styled to DESIGN.md; the props and logic are unchanged.
  *
  * Props:
  *   agent     the agent that offers the help: button text (label), description, the service
@@ -28,9 +28,12 @@ const MAX_RADIO_OPTIONS = 5;
 /** How long to show "Working…" after a request was accepted while the first update has not arrived. */
 const START_WAIT_MS = 15_000;
 
-const primaryButton = "rounded bg-black px-3 py-1.5 text-sm text-white disabled:opacity-50";
-const quietButton = "text-sm underline disabled:opacity-50";
-const inputBox = "mt-1 w-full rounded border bg-white px-2 py-1 text-sm";
+const primaryButton =
+  "inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-white shadow-card transition-colors hover:bg-ink/85 disabled:opacity-50";
+const quietButton =
+  "text-[15px] font-semibold text-ink-soft underline decoration-line underline-offset-4 hover:text-ink disabled:opacity-50";
+const inputBox =
+  "mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[16px] outline-none transition-shadow focus:border-accent focus:shadow-[0_0_0_4px_var(--color-accent-soft)]";
 
 const choicesOf = (question: Question): string[] =>
   question.type === "choice" ? (question.options ?? []) : [];
@@ -141,11 +144,11 @@ export default function HelpPanel({ agent, run, onSubmit }: HelpPanelProps) {
   const result = run?.status === "done" ? run.result : undefined;
 
   return (
-    <div ref={panel} tabIndex={-1} className="mt-3 rounded border bg-neutral-50 p-3 outline-none">
+    <div ref={panel} tabIndex={-1} className="mt-5 rounded-2xl bg-mist p-5 outline-none">
       {working ? (
         <div role="status" aria-live="polite">
-          <p className="text-sm font-medium">{agent.label}</p>
-          <ul className="mt-1 flex flex-col gap-1 text-sm">
+          <p className="text-[16px] font-semibold">{agent.label}</p>
+          <ul className="mt-1 flex flex-col gap-1 text-[15px]">
             {progress.length === 0 ? <li>Working…</li> : null}
             {progress.map((line, index) => (
               <li key={index}>
@@ -158,11 +161,11 @@ export default function HelpPanel({ agent, run, onSubmit }: HelpPanelProps) {
         <>
           {run?.status === "done" ? (
             <div>
-              <p className="text-sm font-medium">{result?.summary ?? "Done."}</p>
+              <p className="text-[16px] font-semibold">{result?.summary ?? "Done."}</p>
               {result?.blocks.map((block, index) => (
                 <div key={index} className="mt-2">
-                  {block.title ? <h4 className="text-sm font-medium">{block.title}</h4> : null}
-                  <p className="whitespace-pre-wrap text-sm">{block.text}</p>
+                  {block.title ? <h4 className="text-[16px] font-semibold">{block.title}</h4> : null}
+                  <p className="whitespace-pre-wrap text-[15px]">{block.text}</p>
                 </div>
               ))}
               {result?.actions.map((action, index) => (
@@ -175,19 +178,19 @@ export default function HelpPanel({ agent, run, onSubmit }: HelpPanelProps) {
                   >
                     {action.label}
                   </a>
-                  {action.note ? <p className="mt-1 text-xs text-neutral-600">{action.note}</p> : null}
+                  {action.note ? <p className="mt-1 text-[13px] text-ink-soft">{action.note}</p> : null}
                 </div>
               ))}
             </div>
           ) : null}
 
           {run?.status === "failed" ? (
-            <p className="text-sm text-red-700">{run.error ?? "This did not work. Please try again."}</p>
+            <p className="text-[15px] text-rose">{run.error ?? "This did not work. Please try again."}</p>
           ) : null}
 
           {formOpen ? (
-            <form ref={form} onSubmit={submit} noValidate className={run ? "mt-3 border-t pt-3" : undefined}>
-              <p className="text-sm font-medium">{agent.label}</p>
+            <form ref={form} onSubmit={submit} noValidate className={run ? "mt-4 border-t border-line pt-4" : undefined}>
+              <p className="text-[16px] font-semibold">{agent.label}</p>
               {agent.questions.map((question) => (
                 <QuestionField
                   key={question.id}
@@ -199,7 +202,7 @@ export default function HelpPanel({ agent, run, onSubmit }: HelpPanelProps) {
                 />
               ))}
               {sendError ? (
-                <p role="alert" className="mt-3 text-sm text-red-700">
+                <p role="alert" className="mt-3 text-[15px] text-rose">
                   {sendError}
                 </p>
               ) : null}
@@ -224,15 +227,15 @@ export default function HelpPanel({ agent, run, onSubmit }: HelpPanelProps) {
                     {sending ? "Starting…" : agent.label}
                   </button>
                   {agent.description ? (
-                    <p className="mt-1 text-sm text-neutral-600">{agent.description}</p>
+                    <p className="mt-1 text-[15px] text-ink-soft">{agent.description}</p>
                   ) : null}
                   {agent.provider ? (
-                    <p className="mt-1 text-xs text-neutral-500">Works with {agent.provider.name}</p>
+                    <p className="mt-1 text-[13px] text-ink-faint">Works with {agent.provider.name}</p>
                   ) : null}
                 </>
               )}
               {sendError ? (
-                <p role="alert" className="mt-2 text-sm text-red-700">
+                <p role="alert" className="mt-2 text-[15px] text-rose">
                   {sendError}
                 </p>
               ) : null}
@@ -263,11 +266,11 @@ function QuestionField({
   const labelText = (
     <>
       {question.label}
-      {question.required ? <span className="font-normal text-neutral-500"> (required)</span> : null}
+      {question.required ? <span className="font-normal text-ink-faint"> (required)</span> : null}
     </>
   );
   const errorLine = error ? (
-    <p id={errorId} role="alert" className="mt-1 text-sm text-red-700">
+    <p id={errorId} role="alert" className="mt-1 text-[15px] text-rose">
       {error}
     </p>
   ) : null;
@@ -281,10 +284,11 @@ function QuestionField({
     const options = question.required ? choices : [...choices, ""];
     return (
       <fieldset className="mt-3" {...common}>
-        <legend className="text-sm font-medium">{labelText}</legend>
+        <legend className="text-[16px] font-semibold">{labelText}</legend>
         {options.map((option, index) => (
-          <div key={index} className="mt-1 flex items-center gap-2 text-sm">
+          <div key={index} className="mt-1 flex items-center gap-2 text-[15px]">
             <input
+              className="size-4 accent-accent"
               type="radio"
               id={`${id}-${index}`}
               name={id}
@@ -293,7 +297,7 @@ function QuestionField({
               onChange={() => onChange(option)}
               required={question.required}
             />
-            <label htmlFor={`${id}-${index}`} className={option ? undefined : "text-neutral-500"}>
+            <label htmlFor={`${id}-${index}`} className={option ? undefined : "text-ink-faint"}>
               {option || "No answer"}
             </label>
           </div>
@@ -305,7 +309,7 @@ function QuestionField({
 
   return (
     <div className="mt-3">
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-[16px] font-semibold">
         {labelText}
       </label>
       {choices.length > 0 ? (

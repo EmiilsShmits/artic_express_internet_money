@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * The look: a clear morning sky. White ground, near-black ink, one blue,
+ * a serif for the big lines. See DESIGN.md before adding a new style.
+ */
+@theme {
+  /* Ground and ink */
+  --color-paper: #ffffff;
+  --color-mist: #f4f8fd;
+  --color-card: #ffffff;
+  --color-ink: #14171c;
+  --color-ink-soft: #5a6473;
+  --color-ink-faint: #98a2b1;
+  --color-line: #e6ebf2;
+
+  /* One accent (clear-sky blue), one colour for good news, one for mistakes */
+  --color-accent: #3b8af0;
+  --color-accent-deep: #2467cf;
+  --color-accent-soft: #e8f2ff;
+  --color-leaf: #17946a;
+  --color-leaf-soft: #e2f6ec;
+  --color-rose: #d4483b;
+  --color-rose-soft: #fdecea;
+
+  /* The sky itself */
+  --color-sky-top: #a6d2fb;
+  --color-sky-mid: #cde5fd;
+  --color-sky-low: #edf6ff;
+
+  /* Card tints: pale, so pictures sit on them quietly */
+  --color-butter: #fdf0c4;
+  --color-blush: #fde2dc;
+  --color-sky: #d9eafd;
+  --color-mint: #d8f1e3;
+  --color-lilac: #e7e1fb;
+  --color-peach: #ffe6cf;
+
+  --shadow-card:
+    0 0 0 1px rgba(20, 23, 28, 0.05), 0 1px 2px rgba(20, 23, 28, 0.04),
+    0 10px 28px -14px rgba(28, 60, 110, 0.16);
+  --shadow-lift:
+    0 0 0 1px rgba(20, 23, 28, 0.06), 0 2px 4px rgba(20, 23, 28, 0.04),
+    0 26px 52px -22px rgba(28, 72, 140, 0.34);
+  --shadow-float:
+    0 0 0 1px rgba(20, 23, 28, 0.04), 0 2px 6px rgba(28, 60, 110, 0.05),
+    0 18px 46px -14px rgba(40, 96, 170, 0.28);
+
+  --radius-card: 1.25rem;
+
+  /*
+   * Old names from the first design. They point at the new colours so
+   * nothing renders blank. Do not use them in new code.
+   */
+  --color-tomato: var(--color-accent);
+  --color-tomato-deep: var(--color-accent-deep);
+  --shadow-press: var(--shadow-card);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Old name. The handwriting font is gone; this is the normal text font now. */
+  --font-hand: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: #fff;
+    color-scheme: light;
+  }
+
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss03";
+    /* A little sky at the top of every screen, fading into white. */
+    background-color: #fff;
+    background-image: linear-gradient(180deg, var(--color-sky-low) 0, #fff 460px);
+    background-repeat: no-repeat;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+
+  /* Big lines are serif. Titles inside cards use h3 and stay sans. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 0;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+
+  h3 {
+    letter-spacing: -0.012em;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Tint helpers so data can name a colour */
+.tint-butter { background-color: var(--color-butter); }
+.tint-blush { background-color: var(--color-blush); }
+.tint-sky { background-color: var(--color-sky); }
+.tint-mint { background-color: var(--color-mint); }
+.tint-lilac { background-color: var(--color-lilac); }
+.tint-peach { background-color: var(--color-peach); }
+
+/*
+ * Named helpers. They live in the components layer so a utility class on
+ * the same element (a colour, a size) still wins.
+ */
+@layer components {
+  /* The one highlighted phrase in a big line */
+  .text-sky-gradient {
+    background-image: linear-gradient(96deg, #78b7f8 0%, #3b8af0 48%, #5b7bea 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* Keeps descenders from being clipped by the gradient box. */
+    padding-bottom: 0.08em;
+  }
+
+  /* A small label in capitals above a title */
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  /* A calm, light panel for the bigger moments further down a screen */
+  .sky-panel {
+    background-image:
+      radial-gradient(120% 90% at 100% 0%, rgba(255, 232, 205, 0.7) 0%, rgba(255, 232, 205, 0) 55%),
+      linear-gradient(180deg, #d6e9fd 0%, #edf6ff 70%, #f7fbff 100%);
+  }
+}
+
+/* Text that is there but not readable until it is unlocked */
+.fogged {
+  filter: blur(5.5px);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Clouds move sideways, one full tile, then start over without a seam. */
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
