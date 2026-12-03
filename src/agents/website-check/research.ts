@@ -105,9 +105,12 @@ export function observedFindings(pages: Page[]): Finding[] {
     const target = webUrl(link[2], page.url);
     if (!target || !sameSite(target, new URL(page.url))) continue;
     const destination = pages.find(other => other.url === target.href);
-    const preceding = page.content.slice(0, link.index).split(/\n\s*\n/);
-    const heading = preceding.reverse().find(block => /^\s*(?:-\s*)?#{1,6}\s+[^\n]{3,100}$/.test(block.trim()));
-    const subject = destination?.title || heading?.trim().replace(/^(?:-\s*)?#{1,6}\s+/, "");
+    const headingLines = page.content.slice(0, link.index).split(/\r?\n/);
+    const heading = headingLines.reverse().map(line => line.match(/^\s*(?:[-*]\s*)?#{1,6}\s+(.{3,100})$/)?.[1]).find(Boolean);
+    // A nearby heading can belong to a different offer. Only use it when the target confirms it.
+    const slug = target.pathname.split("/").filter(Boolean).pop()?.replace(/[-_]/g, " ").toLowerCase();
+    const matchingHeading = heading && slug && heading.toLowerCase().includes(slug) ? heading : undefined;
+    const subject = destination?.title || matchingHeading;
     const action = subject
       ? `Rename the “${link[1]}” link to say what it opens: “${subject}”.`
       : `Rename “${link[1]}” to tell customers what they will find at ${target.pathname}.`;

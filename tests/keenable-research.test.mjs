@@ -42,7 +42,7 @@ test("a competitor comparison requires evidence of the same city and trade on bo
 });
 
 test("uses a product or article heading to give a vague link a specific name", async () => {
-  const kaffa = { ...page, content: "### Erilaiset kahvijuomat\n\nCoffee drinks explained.\n\n[Lue lisää ](/blogs/drinks)" };
+  const kaffa = { ...page, content: "### Erilaiset kahvijuomat\n\nCoffee drinks explained.\n\n[Lue lisää ](/blogs/erilaiset-kahvijuomat)" };
   const rows = await createFindings([kaffa], {});
   assert.match(rows[0].fix.after, /Erilaiset kahvijuomat/);
   assert.match(rows[0].detail, /Lue lisää/);
@@ -52,4 +52,12 @@ test("one free fix and a real rebuild notice retain the existing helper", async 
   const rows = await createFindings([{ ...page, content: "Website under construction. Call us to book your first appointment." }], {});
   assert.equal(rows.filter(row => row.free).length, 1);
   assert.ok(rows.some(row => row.help === "new-website"));
+});
+
+
+test("a link never inherits the title of an unrelated nearby offer", async () => {
+  const pageWithLink = { ...page, content: "### Christmas coffee\n\n[Lue lisää ](/blogs/coffee-drinks)" };
+  const rows = await createFindings([pageWithLink], {});
+  assert.doesNotMatch(rows[0].fix.after, /Christmas coffee/);
+  assert.match(rows[0].fix.after, /coffee-drinks/);
 });
