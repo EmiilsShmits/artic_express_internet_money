@@ -1,0 +1,248 @@
+<title>Ground Hack Game Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single reading column, like a departure board for the day — the call first, then the gates, then the checklists. */
+:root{
+  --bg:#f3f6f8; --panel:#ffffff; --ink:#132330; --muted:#5a6b78; --line:#d6dfe5;
+  --accent:#0f6d8c; --accent-soft:#e1eff4; --amber:#b86e00; --amber-soft:#fbefd9;
+  --good:#1d7a4c; --good-soft:#e0f2e8; --bad:#a8342a; --bad-soft:#f8e3e0;
+  --display:"Sora","Segoe UI",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d171e; --panel:#13212b; --ink:#e4edf2; --muted:#93a6b3; --line:#24394a;
+  --accent:#5cc3e3; --accent-soft:#163445; --amber:#f0b04a; --amber-soft:#3a2c12;
+  --good:#5fd39a; --good-soft:#143a28; --bad:#f08a7e; --bad-soft:#3d1d1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d171e; --panel:#13212b; --ink:#e4edf2; --muted:#93a6b3; --line:#24394a;
+  --accent:#5cc3e3; --accent-soft:#163445; --amber:#f0b04a; --amber-soft:#3a2c12;
+  --good:#5fd39a; --good-soft:#143a28; --bad:#f08a7e; --bad-soft:#3d1d1a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body)}
+.wrap{max-width:880px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2.1rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:600;display:flex;align-items:baseline;gap:10px}
+h2 .t{font-family:var(--mono);font-size:.78rem;color:var(--accent);font-weight:600;letter-spacing:.04em}
+h3{font-size:1rem;font-weight:600}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:10px}
+.lede{color:var(--muted);font-size:1rem}
+.call{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.slot.pick{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.slot .k{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.slot .v{font-family:var(--display);font-weight:600;font-size:1.15rem}
+.slot .s{color:var(--muted);font-size:.9rem}
+.tablebox{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-left:8px}
+.pill{display:inline-block;font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.05em;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.go{background:var(--good-soft);color:var(--good)}
+.pill.no{background:var(--bad-soft);color:var(--bad)}
+.pill.maybe{background:var(--amber-soft);color:var(--amber)}
+.pill.pick{background:var(--accent-soft);color:var(--accent)}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.demo ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.note{background:var(--amber-soft);border-radius:8px;padding:10px 14px;font-size:.9rem}
+.timeline{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--line);margin-left:6px}
+.tl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:8px 0 8px 16px;position:relative}
+.tl::before{content:"";position:absolute;left:-7px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.tl.gate::before{background:var(--amber);border-color:var(--amber)}
+.tl .time{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.role{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.role .who{font-family:var(--display);font-weight:600}
+.role .what{color:var(--muted);font-size:.9rem}
+ul.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.check li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+ul.check input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px}
+ul.check label{cursor:pointer}
+code{font-family:var(--mono);font-size:.85em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;word-break:break-word}
+.funnel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--mono);font-size:.85rem}
+.funnel span.step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.funnel span.arrow{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fact ul{margin:0;padding-left:18px;font-size:.9rem;display:flex;flex-direction:column;gap:3px}
+.files{font-family:var(--mono);font-size:.82rem;columns:2;column-gap:24px}
+.files div{break-inside:avoid;padding:2px 0}
+.files b{color:var(--accent);font-weight:600}
+footer{color:var(--muted);font-size:.85rem}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:640px){
+  .call,.roles,.facts{grid-template-columns:minmax(0,1fr)}
+  .files{columns:1}
+  h1{font-size:1.7rem}
+}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">NS27 Arctic Express · Ground Hack · Thu 3 Dec 2026</div>
+  <h1>Ground Hack Game Plan</h1>
+  <p class="lede">Overnight research run, 00:55–03:10. Every sponsor API we rely on was tested live, about 100 ideas went through judges and skeptics, and the two strongest plans were fact-checked claim by claim. This page is what we build, how we decide at 10:30, and what to do before 09:00.</p>
+</header>
+
+<section>
+  <h2><span class="t">THE CALL</span>What we build</h2>
+  <div class="call">
+    <div class="slot pick"><span class="k">Build</span><span class="v">Proof or Price</span><span class="s">Sales line that checks "X is cheaper" before it cuts the price. 2 of 3 final judges picked it.</span></div>
+    <div class="slot"><span class="k">Backup</span><span class="v">Witness</span><span class="s">Evidence engine for travel-insurance disruption claims. 1.3 points behind. Switch only at the 10:30 gate.</span></div>
+    <div class="slot"><span class="k">Side quests</span><span class="v">Verda yes · Boat probably not</span><span class="s">Verda: host the backend on a Verda box if HTTPS is up by 11:00. Boat: only if every gate passes.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="t">SCORES</span>Final judges, out of 100</h2>
+  <p>Three independent judges scored four build-ready plans: a sponsor engineer (CREEM CTO + Keenable), an investor panel, and a hackathon veteran. Criteria are each judge's score out of 20, averaged.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Plan</th><th>Mean</th><th>Tech</th><th>CREEM+Keenable</th><th>Business</th><th>Creativity</th><th>Demo</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><b>Proof or Price</b></td><td class="n">79.0<span class="bar" style="width:79px"></span></td><td class="n">15.0</td><td class="n"><b>18.0</b></td><td class="n">15.3</td><td class="n">13.7</td><td class="n"><b>17.0</b></td><td><span class="pill pick">PICK</span></td></tr>
+      <tr><td><b>Witness</b></td><td class="n">77.7<span class="bar" style="width:78px"></span></td><td class="n"><b>16.0</b></td><td class="n">16.0</td><td class="n">15.3</td><td class="n">14.7</td><td class="n">15.7</td><td><span class="pill maybe">BACKUP</span></td></tr>
+      <tr><td>Shelf Life</td><td class="n">68.7<span class="bar" style="width:69px"></span></td><td class="n">13.3</td><td class="n">16.0</td><td class="n">10.7</td><td class="n"><b>18.0</b></td><td class="n">11.7</td><td></td></tr>
+      <tr><td>Callproof</td><td class="n">64.0<span class="bar" style="width:64px"></span></td><td class="n">12.7</td><td class="n">13.7</td><td class="n">9.7</td><td class="n">14.7</td><td class="n">13.3</td><td></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="t">PICK</span>Proof or Price in 90 seconds</h2>
+  <p>A sales line for seat-based SaaS, chat first with voice on top. When a buyer says a competitor is cheaper, it checks that competitor's real price with Keenable. Plain code (not the LLM) works out what the competitor actually costs this buyer, by tier, seat count, minimum and billing period. It then cuts only by the verified gap, never below the merchant's price floor. The deal closes through a single-use CREEM discount checkout. The merchant pays $149 a month plus a 3% fee on each deal won, taken from CREEM credits.</p>
+  <div class="demo">
+    <h3>Demo story</h3>
+    <ol>
+      <li>The caller says "I need 5 seats, but ClickUp is $7."</li>
+      <li>The screen shows ClickUp's live pricing (Core $9 billed yearly, $12 billed monthly) next to a dated copy showing $7 was the old Unlimited price until late October.</li>
+      <li>The price meter slides from $50 to $45 and stops above the $42.50 floor.</li>
+      <li>CREEM creates a single-use discount and a QR code appears. The caller pays with the 4111 test card on a phone.</li>
+      <li>A signed payment confirmation from CREEM arrives, and the 3% fee is taken from the merchant's credits. The receipt shows "naive match $35, given $45, kept $120/yr, 6 Keenable calls".</li>
+    </ol>
+    <div class="note"><b>Fact-check changed the demo.</b> ClickUp's own compare pages now say $9. The $7 claim is cited from ClickUp help articles and a 27 Oct Wayback copy instead. haggl.ai sells for the merchant, not the buyer, so never call it buyer-side on stage. Re-check the ClickUp gap at 09:45.</div>
+  </div>
+  <p>Why it wins: the result of the product <em>is</em> CREEM objects (discount, checkout, payment confirmation, fee debit), and without Keenable there's no evidence and so no cut. The weak spot is creativity (13.7), because sales-negotiation tools exist. The judges' fixes: run a live search on any competitor a judge names, show Keenable call count and timestamps on every receipt, and never let the LLM produce numbers.</p>
+</section>
+
+<section>
+  <h2><span class="t">09:00–11:30</span>How we decide</h2>
+  <div class="note"><b>Hour-1 checks already run (03:20).</b> Witness's evidence check passed: 11 of 12 real autumn disruptions have two or more dated sources, and time-limited searches work. Proof or Price got the headline price right on 9 of 12 pricing pages, but only 2 of 12 were fully correct, and one price came out dangerously wrong (Smartsheet "$129"). So the price book must be checked by hand before any number reaches the demo. The ClickUp $7 → $9 claim is live in 4 places. Proof or Price still passes the gate, but by less than it did at 03:00. Details: research/18 and 19.</div>
+  <div class="note"><b>07:40 update: price book verified, SPECs drafted.</b> Every price now needs two matching sources: 27 tier prices verified, 0 price conflicts, Smartsheet "$129" fixed ($12 monthly / $9 yearly). Live Keenable reads are clean on 4 vendors (Asana, Trello, Basecamp, Airtable); the other 8 go in hand-entered from the verified table with citations. The ClickUp $7 pages are still live in 12 places, but ClickUp's help page says $7 is for "existing plans", so pitch it as a legacy price, not a wrong one, plus a new one: Smartsheet's own top-10 page shows old prices for 4 vendors. Ready-to-copy SPEC.md for both ideas: research/specs/. Price book: research/20-pricebook-verified.md.</div>
+  <div class="timeline">
+    <div class="tl"><span class="time">09:00</span><span>Challenge reveal and sponsor briefs. If a new rule appears (for example a required Time Machine or a provided dataset), re-score both plans in 10 minutes.</span></div>
+    <div class="tl"><span class="time">09:30</span><span>Dev starts. Four parallel spikes: <b>A</b> Emīls tests whether 12 pricing pages parse; <b>B</b> Wael tests voice on venue wifi; <b>C</b> Marcus runs discount → checkout → 4111 payment → payment confirmation; <b>W</b> a background Claude session checks Witness's events. Olaf sets up the repo and deploy.</span></div>
+    <div class="tl"><span class="time">09:45</span><span>Spike E: is the ClickUp $7 vs $9 gap still true? If not, use another stale claim, or lead with the "wrong tier, no cut" refusal.</span></div>
+    <div class="tl"><span class="time">10:15</span><span>If voice fails, go chat-first with browser text-to-speech. That isn't a reason to switch plans.</span></div>
+    <div class="tl gate"><span class="time">10:30</span><span><b>Gate.</b> Keep Proof or Price if at least 8 of 12 pages parse and the CREEM loop works. Switch to Witness only if fewer than 5 of 12 parse (after trying another category) or the CREEM discount loop fails, <i>and</i> Witness's event checks passed.</span></div>
+    <div class="tl gate"><span class="time">11:30</span><span><b>No switching after this.</b> Bad news from here on gets the plan's fallbacks, not a new plan.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="t">ROLES</span>Who owns what</h2>
+  <div class="roles">
+    <div class="role"><span class="who">Emīls</span><span class="what">Price-book extraction with Keenable, the API, deploy. Verda box and HTTPS by 11:00.</span></div>
+    <div class="role"><span class="who">Marcus</span><span class="what">The deterministic pricing engine, the CREEM loop and its failure paths (422, retried webhooks, double-tap). Boat only if every gate passes.</span></div>
+    <div class="role"><span class="who">Wael</span><span class="what">The voice/chat line and the business case. Asks Kirill about a Boat plan at 09:05.</span></div>
+    <div class="role"><span class="who">Olaf</span><span class="what">Web front end, staging the demo, the pitch and the 2-minute video. Keeps the Verda process log.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="t">BEFORE 09:00</span>Morning checklist</h2>
+  <p class="eyebrow">Ticks are saved in this browser only</p>
+  <ul class="check" id="checklist">
+    <li><input type="checkbox" id="c1"><label for="c1"><b>Keenable:</b> redeem promo code <code>ARCTIC27</code> at app.keenable.ai → Billing ($300 credits until 6 Dec). Create an API key and keep it in the team's <code>.env</code> only. At 09:30, try one Time Machine call.</label></li>
+    <li><input type="checkbox" id="c2"><label for="c2"><b>Ask Keenable (George):</b> their 3 hackathon ideas, switching on Time Machine for our account, whether <code>acquired_before</code> works, and whether credits cover SELECT.</label></li>
+    <li><input type="checkbox" id="c3"><label for="c3"><b>Verda:</b> create the account and a project, redeem <code>ARCTIC-EXPRESS-2026</code> (each person redeems their own), enable the Flash model, create an inference key.</label></li>
+    <li><input type="checkbox" id="c4"><label for="c4"><b>CREEM questions for 10:30:</b> does a discount code apply in test checkouts; is the payment-confirmation webhook sent in test mode; does a credits product add credits automatically; can the sandbox charge a saved card.</label></li>
+    <li><input type="checkbox" id="c5"><label for="c5"><b>Platform:</b> create the team in the Iterate Teams panel, all 4 join, everyone joins Discord.</label></li>
+    <li><input type="checkbox" id="c6"><label for="c6"><b>Organisers:</b> is round 1 at 18:15 or 19:30? Is live audio OK in judging rooms?</label></li>
+    <li><input type="checkbox" id="c7"><label for="c7"><b>Repo at 09:30, not before:</b> create a public GitHub repo, copy in the repo template, first commit after 09:30.</label></li>
+    <li><input type="checkbox" id="c8"><label for="c8"><b>Credits and kit:</b> Anthropic $100 per person (live from 08:00), Lovable credits, phone hotspot charged, one phone ready to pay with the 4111 test card.</label></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="t">TESTED</span>What we know works</h2>
+  <div class="facts">
+    <div class="fact"><h3>CREEM (test mode, live calls)</h3><ul>
+      <li>Works with no browser: products, checkout links, customers, discount codes, meters</li>
+      <li>Credit wallets: a retried charge never debits twice, and overdrawing returns a 422 error</li>
+      <li>10 simultaneous debits never went below zero</li>
+      <li>Paying a checkout needs a browser (the test card on a phone)</li>
+    </ul></div>
+    <div class="fact"><h3>Keenable (no key yet)</h3><ul>
+      <li>Search answers in about 0.3 s; page fetches come back clean</li>
+      <li>Pricing pages need a <code>prompt</code> saying which part to extract</li>
+      <li>Time Machine and SELECT need a key: redeem <code>ARCTIC27</code></li>
+      <li>Wayback has 150–420 snapshots of the pricing pages we checked, enough as a fallback for price history</li>
+    </ul></div>
+    <div class="fact"><h3>Verda</h3><ul>
+      <li>Model API that works with OpenAI-style code (Kimi, GLM, DeepSeek Flash)</li>
+      <li>Fastest real use: host the backend and payment-confirmation receiver on a CPU box</li>
+      <li>Three judges work on Verda's model-serving side</li>
+    </ul></div>
+    <div class="fact"><h3>Judges</h3><ul>
+      <li>CREEM's CTO is judging, and pitches CREEM as "for agents"</li>
+      <li>Past winners: an agent completes a real transaction within human-set limits, with an audit trail</li>
+      <li>Two VC funds focus on AI × physical world and deeptech</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="t">HOW</span>How we got here</h2>
+  <div class="funnel">
+    <span class="step">11 research files</span><span class="arrow">→</span>
+    <span class="step">102 ideas</span><span class="arrow">→</span>
+    <span class="step">76 judged</span><span class="arrow">→</span>
+    <span class="step">11 finalists attacked</span><span class="arrow">→</span>
+    <span class="step">5 build plans</span><span class="arrow">→</span>
+    <span class="step">57 claims fact-checked</span><span class="arrow">→</span>
+    <span class="step">1 pick</span>
+  </div>
+  <p>The first 36 ideas scored only around 3.2–3.5 out of 5, and skeptics found existing products for almost all of them. A second round aimed at the team's own edge (voice agents, 3D, insurance, taxi and dental-lab knowledge) produced the four final plans. Ideas built for the Verda or Boat bounties alone were all killed or scored too low.</p>
+</section>
+
+<section>
+  <h2><span class="t">FILES</span>Where the detail is</h2>
+  <p>All files are in the <code>research/</code> folder of the prep workspace.</p>
+  <div class="files">
+    <div><b>17-recommendation.md</b> the call, gates, checklist</div>
+    <div><b>plans/haggle-line.md</b> build plan: Proof or Price</div>
+    <div><b>plans/witness.md</b> build plan: Witness</div>
+    <div>plans/shelf-life.md · plans/callproof.md</div>
+    <div>plans/mpc-at-a-million.md Boat side quest</div>
+    <div>15a-creem-smoke.md · 15b-keenable-smoke.md</div>
+    <div>16-finalists-attack.md skeptics + data probes</div>
+    <div>13-twists.md · 14-round5-scores.md</div>
+    <div>11-ideas-longlist.md · 12-shortlist.md</div>
+    <div>digest.md · 00–10 research files</div>
+  </div>
+</section>
+
+<footer>Written 3 Dec 2026, 03:10 Helsinki, before the 09:00 challenge reveal. Re-check after the sponsor briefs.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='gh-checklist-v1', state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){state={}}
+  document.querySelectorAll('#checklist input[type=checkbox]').forEach(function(cb){
+    if(state[cb.id]) cb.checked=true;
+    cb.addEventListener('change',function(){
+      state[cb.id]=cb.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+    });
+  });
+})();
+</script>

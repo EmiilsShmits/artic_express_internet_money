@@ -1,0 +1,710 @@
+{
+  "acquired": "2026-12-03",
+  "vendors": [
+    {
+      "vendor": "ClickUp",
+      "pricing_url": "https://clickup.com/pricing",
+      "model": "per-seat",
+      "free_tier": "Free Forever $0: unlimited members, 60 MB storage, unlimited tasks, 1 form (keenable-live + curl text agree)",
+      "tiers": [
+        {
+          "name": "Core",
+          "monthly_usd": 12,
+          "yearly_usd_per_month": 9,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://clickup.com/pricing (acquired 07:33) -> '$9 ... Regular price $12 ... billed yearly'; $12 is NOT labelled monthly by Keenable",
+            "curl-text: https://clickup.com/pricing (acquired 07:31) -> HTML <div>$9</div><del>Regular price $12</del> 'user / mo · billed yearly' (yearly default state)",
+            "browser-toggle (rendered DOM, Monthly button clicked): https://clickup.com/pricing (acquired 07:34) -> Core '$12 user / mo · billed monthly'"
+          ]
+        },
+        {
+          "name": "Business",
+          "monthly_usd": 25,
+          "yearly_usd_per_month": 17,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://clickup.com/pricing (acquired 07:33) -> '$17 Regular price $25 billed yearly'",
+            "curl-text: https://clickup.com/pricing (acquired 07:31) -> $17 with <del>$25</del>",
+            "browser-toggle: https://clickup.com/pricing (acquired 07:34) -> Business '$25 user / mo · billed monthly'"
+          ]
+        },
+        {
+          "name": "MAX",
+          "monthly_usd": 120,
+          "yearly_usd_per_month": 100,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://clickup.com/pricing (acquired 07:33) -> '$100 Regular price $120 billed yearly'",
+            "curl-text: https://clickup.com/pricing (acquired 07:31) -> $100 with <del>$120</del>",
+            "browser-toggle: https://clickup.com/pricing (acquired 07:34) -> MAX '$120 user ... billed monthly'"
+          ]
+        },
+        {
+          "name": "Enterprise",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "keenable-live: https://clickup.com/pricing (acquired 07:33) -> 'Custom / Talk to our team'",
+            "curl-text: https://clickup.com/pricing (acquired 07:31) -> 'Custom Talk to our team Contact Sales'"
+          ]
+        }
+      ],
+      "seat_rules": "No minimum seat count and no buckets published; per-seat billing for every paid member. FAQ (Keenable live + curl JSON-LD FAQPage identical): 'To upgrade ClickUp, you'll need to upgrade your entire Workspace, which means all members in your Workspace.' Paid users include any member role and org invitees; guests are free (Core: 5 guest seats for 1 paid user + 2 per extra paid user; Business/Enterprise: 10 + 5 per extra) per curl text. Cannot mix yearly and monthly licenses in one Workspace (help.clickup.com Billing overview, Keenable search snippet, indexed 29 May 2026). 'Pooled' on the page refers to AI credits, not seats.",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "Keenable and static HTML both show the yearly state only: price '$9' beside struck-through 'Regular price $12' with caption 'billed yearly'. An extractor reads $12 as a promo/regular price tagged yearly (Keenable even filed it under the yearly toggle and said monthly 'not present'). Correct mapping: big number = yearly billing; <del> number = MONTHLY billing (confirmed by clicking the Monthly toggle: $12/$25/$120 'billed monthly'). Rule: never take the number following 'Regular price' as yearly; assign monthly only from the toggled DOM state. Also ignore '$20 value', '$100 value', '$1,000 value' (automation credit values) and '1K credits' (AI). help.clickup.com comparison articles (acquired 3 Dec) still publish stale $7 Unlimited / $12 Business and must never feed the price book.",
+      "demo_safe": false,
+      "changed_vs_spike": "Prices unchanged: Core 12/9, Business 25/17, MAX 120/100. New: the monthly numbers are now confirmed by the rendered monthly toggle (spike only inferred them from 'save up to 33%'). Spike said 'None; every member billed' - still true and now backed by the FAQ. Third-party-free. Note help.clickup.com AI-credits article (indexed 17 Nov) lists a 'Business Plus' plan that is not on the pricing page, so do not model it. demo_safe false only because Keenable mislabels the monthly price: hand-enter monthly values."
+    },
+    {
+      "vendor": "monday.com (work management)",
+      "pricing_url": "https://monday.com/pricing",
+      "model": "tiered-by-band",
+      "free_tier": "Free: up to 2 seats, up to 3 boards, up to 3 Docs (keenable-live + curl text + Wayback agree)",
+      "tiers": [
+        {
+          "name": "Basic",
+          "monthly_usd": 12,
+          "yearly_usd_per_month": 9,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://monday.com/pricing (acquired 07:33) -> yearly '$9 / month, billed annually'; monthly not returned",
+            "curl-jsonld: https://monday.com/pricing Product 'monday.com Work Management' UnitPriceSpecification USD unitCode MON=12 'billed monthly', ANN=9 'billed annually' (acquired 07:31)",
+            "wayback: https://web.archive.org/web/20261202060348id_/https://monday.com/pricing (2 Dec 2026 06:03 UTC, fetched 07:33) -> '$9 seat/month ... billed annually' + same JSON-LD MON 12 / ANN 9",
+            "browser-toggle: https://monday.com/pricing (acquired 07:34) -> yearly 9, Monthly toggle 12 (shown as EUR sign from a Latvian IP, same numerals)"
+          ]
+        },
+        {
+          "name": "Standard",
+          "monthly_usd": 14,
+          "yearly_usd_per_month": 12,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://monday.com/pricing (acquired 07:33) -> yearly '$12 / month, billed annually'",
+            "curl-jsonld: https://monday.com/pricing JSON-LD MON=14, ANN=12 (acquired 07:31)",
+            "wayback: https://web.archive.org/web/20261202060348id_/https://monday.com/pricing (fetched 07:33) -> '$12 seat/month' yearly, struck '$140' = 14 x 10 seats",
+            "browser-toggle: https://monday.com/pricing (acquired 07:34) -> yearly 12, monthly 14"
+          ]
+        },
+        {
+          "name": "Pro",
+          "monthly_usd": 24,
+          "yearly_usd_per_month": 19,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://monday.com/pricing (acquired 07:33) -> yearly '$19 / month, billed annually'",
+            "curl-jsonld: https://monday.com/pricing JSON-LD MON=24, ANN=19 (acquired 07:31)",
+            "wayback: https://web.archive.org/web/20261202060348id_/https://monday.com/pricing (fetched 07:33) -> $19 yearly",
+            "browser-toggle: https://monday.com/pricing (acquired 07:34) -> yearly 19, monthly 24"
+          ]
+        },
+        {
+          "name": "Enterprise",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "keenable-live: https://monday.com/pricing (acquired 07:33) -> no price, 'Discounts available'",
+            "curl-jsonld: https://monday.com/pricing Offer 'Custom pricing. Contact sales.' (acquired 07:31)"
+          ]
+        }
+      ],
+      "seat_rules": "Minimum 3 seats on paid plans; more than 40 users -> request a quote (pricing-page FAQ 'How much does monday.com cost?': 'Plans start from 3 users... more than 40 users, request a quote'; identical in Keenable live and curl FAQPage JSON-LD). Bucket pricing (help center, Keenable-indexed 21 Nov 2026): price is per group of seats; 'minimum of 3 seats, then ascend in multiples of 5' (team of 4 -> 5-seat option, team of 6 -> 10-seat); an older help article lists options 3, 5, 10, 15, 20, 30 seats. Exceeding the bucket auto-upgrades to the next bucket after a 5-day countdown. Standard guests: every 4 guests count as 1 billed seat. Exact bucket list above 30 is single-source (help pages) and the on-page selector was not enumerable.",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "(1) Keenable returns yearly only and says monthly 'not shown'; monthly 12/14/24 exists only in JSON-LD and the toggled DOM. (2) The page is geo-localised and A/B varied: curl and browser from a Latvian IP show EUR with identical numerals (EUR 9/12/19, 12/14/24), while Keenable/Wayback show USD; JSON-LD is always USD. Read the currency from JSON-LD priceCurrency, not the glyph. (3) Do not read cart totals as per-seat prices: page defaults to '10 Seats' and shows 'Total of $90 / $100 / $132.5', 'Special offer: $10 off/month', 'Special monthly discount -$10', 'First year discount' and AI-credit lines ('1,000 credits = $10'). Only the big number next to 'seat / month' is the per-seat price; 'SAVE 18%' is the yearly toggle label. (4) Page also contains monday CRM / service / dev price cards (CRM 15/12, Service 31/45 etc.) on the same URL: restrict to the Work Management block.",
+      "demo_safe": false,
+      "changed_vs_spike": "Prices unchanged (12/9, 14/12, 24/19). New verification of monthly from two non-Keenable sources (JSON-LD + toggle DOM; spike used JSON-LD only). Spike's 'special offer' reading refined: live variant shows a 'First year discount' (EUR 30/40/50 per month at 10 seats) and totals that add an AI-credits line, so 10-seat totals are not 10 x per-seat price. Seat bucket detail added (multiples of 5 after 3, auto-upgrade). demo_safe false: Keenable cannot return monthly, and the page varies by geo/experiment."
+    },
+    {
+      "vendor": "Asana",
+      "pricing_url": "https://asana.com/pricing",
+      "model": "tiered-by-band",
+      "free_tier": "Personal $0 forever: 2 users, unlimited tasks and projects, unlimited storage (100MB/file) (keenable-live + curl text agree)",
+      "tiers": [
+        {
+          "name": "Starter",
+          "monthly_usd": 13.49,
+          "yearly_usd_per_month": 10.99,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://asana.com/pricing (acquired 07:33) -> toggles: Monthly $13.49, Annual $10.99",
+            "curl-text: https://asana.com/pricing (acquired 07:31) -> '$10.99' + 'Per user, per month billed annually. $13.49 billed monthly' (data-cy=starter-price)",
+            "curl-jsonld: https://asana.com/pricing Offer Starter price 10.99 USD (acquired 07:31)",
+            "help-page: https://help.asana.com/s/article/asana-personal-plan-details (Keenable-indexed 29 Nov) -> 'Starter (starting at $10.99/user/month)'"
+          ]
+        },
+        {
+          "name": "Advanced",
+          "monthly_usd": 30.49,
+          "yearly_usd_per_month": 24.99,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://asana.com/pricing (acquired 07:33) -> toggles: Monthly $30.49, Annual $24.99",
+            "curl-text: https://asana.com/pricing (acquired 07:31) -> '$24.99' + 'Per user, per month billed annually. $30.49 billed monthly'",
+            "curl-jsonld: https://asana.com/pricing Offer Advanced price 24.99 USD (acquired 07:31)"
+          ]
+        },
+        {
+          "name": "Enterprise",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "keenable-live: https://asana.com/pricing (acquired 07:33) -> 'Contact sales'",
+            "curl-jsonld: https://asana.com/pricing Offer Enterprise has no price (acquired 07:31)"
+          ]
+        }
+      ],
+      "seat_rules": "Minimum subscription is 2 seats (no 1-seat paid plans). Seat buckets: 2, 3, 4, 5 seats; then increments of 5 up to 30 (5,10,15,20,25,30); increments of 10 up to 100; increments of 25 up to 500; increments of 50 above 500. If internal users exceed the plan size you are charged the bucket matching actual users (so an 8-person team pays for 10 seats). Source 1: asana.com/pricing FAQ 'How can I add people to my plan?' (curl FAQPage JSON-LD, 07:31). Source 2: help.asana.com/s/article/subscription-size-and-users and /asana-subscriptions-and-pricing (Keenable search, indexed 29 Nov 2026) plus help.asana.com upgrade article ('2, 3, 4, and 5 seat plans... no 1-user plans'). The two agree.",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "Keenable page text omits the FAQ (live fetch cannot find 'How can I add people to my plan?') and parrots marketing copy 'No user seat limits', which is wrong for billing: seats are bucketed. JSON-LD Offer carries only the yearly price (10.99 / 24.99), so monthly must come from visible text 'billed annually. $13.49 billed monthly'. Rule: the large number is annual; the figure after 'billed monthly' is monthly; never use the Offer price as monthly. Older help article (2023) says Personal/Starter user limits of 10/500, ignore; 'No user seat limits' is a feature bullet not a billing rule. AI request prices ($0.50/$0.60 per request) are add-ons, not seats.",
+      "demo_safe": true,
+      "changed_vs_spike": "Prices unchanged (13.49/10.99, 30.49/24.99). Monthly now confirmed by structured wording ('billed monthly') instead of position. Seat rules upgraded from a single FAQ source to two first-party sources (pricing FAQ + help center); spike's '+1 to 5, +5 to 30, +10 to 100, +25 to 500, +50 after' confirmed exactly, and minimum 2 confirmed by help center. Enterprise+ exists in help copy but is not on the page."
+    },
+    {
+      "vendor": "Linear",
+      "pricing_url": "https://linear.app/pricing",
+      "model": "per-seat",
+      "free_tier": "Free: unlimited members, 2 teams, 250 issues, 10MB uploads (Keenable live 07:32; matches spike)",
+      "tiers": [
+        {
+          "name": "Basic",
+          "monthly_usd": null,
+          "yearly_usd_per_month": 10,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable: https://linear.app/pricing.md live fetch 'Basic $10 per user/month, billed yearly' (acquired 07:33 EET; search index copy 2 Dec)",
+            "curl-jsonld: https://linear.app/pricing UnitPriceSpecification price 10 'per user per month, billed yearly' + visible text '$10 per user/month ... Billed yearly' (acquired 07:31 EET)"
+          ]
+        },
+        {
+          "name": "Business",
+          "monthly_usd": null,
+          "yearly_usd_per_month": 16,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable: https://linear.app/pricing.md live fetch 'Business $16 per user/month, billed yearly' (acquired 07:33 EET)",
+            "curl-jsonld: https://linear.app/pricing JSON-LD Offer 16 'billed yearly' + visible text (acquired 07:31 EET)"
+          ]
+        },
+        {
+          "name": "Monthly-billing prices (Basic and Business)",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "help-page: https://linear.app/docs/billing-and-plans confirms monthly billing exists ('either monthly or yearly options'), no amounts (curl 07:31 EET; keenable live 07:33 EET)",
+            "keenable-live: https://linear.app/pricing returns no amounts for paid tiers in either toggle (07:32 EET); curl HTML/JSON-LD only carry yearly"
+          ]
+        },
+        {
+          "name": "Enterprise",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://linear.app/pricing 'Enterprise: Annual billing only', custom (07:32 EET)",
+            "keenable: https://linear.app/docs/billing-and-plans 'On our Enterprise plan, we exclusively offer a yearly option' (search snippet, acquired 1 Dec index)"
+          ]
+        }
+      ],
+      "seat_rules": "Billed per unsuspended user in any role; guests (Business/Enterprise) billed as regular members. No minimum seats published. Sources: https://linear.app/docs/billing-and-plans (curl 07:31 + Keenable snippet), https://linear.app/docs/members-roles (Keenable snippet, indexed 20 Oct).",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "/pricing prompt extraction returns NO paid amounts (number-flow widget); /pricing.md or JSON-LD give amounts but ONLY yearly ('billed yearly'). Rule: never infer a monthly figure; treat Linear monthly as NOT-PUBLISHED and exclude from monthly-vs-yearly matching. Legacy Plus/Standard plans retired Oct 2026, ignore old pages.",
+      "demo_safe": false,
+      "changed_vs_spike": "Yearly $10/$16 confirmed by two independent methods; monthly still not published first-party after pricing page, .md and billing help re-checked. Added: Basic is 5 teams/unlimited issues; guests billed as members. Free tier details unchanged. Not demo-safe because monthly cannot be verified and Keenable prompt on /pricing returns no prices."
+    },
+    {
+      "vendor": "Notion",
+      "pricing_url": "https://www.notion.com/pricing",
+      "model": "per-seat",
+      "free_tier": "Free plan exists (limits not extractable: live Keenable and live curl return no plan detail); Wayback raw shows Free $0. Guests are external collaborators and not billed.",
+      "tiers": [
+        {
+          "name": "Plus",
+          "monthly_usd": 12,
+          "yearly_usd_per_month": 10,
+          "status": "SINGLE-SOURCE",
+          "sources": [
+            "wayback: http://web.archive.org/web/20261202221151id_/https://www.notion.com/pricing shows $10 per seat/month under default yearly toggle (acquired 07:32 EET; capture 2 Dec 22:11 UTC)",
+            "keenable: https://notion.com/product/notion 'start at $10 per member per month (billed annually)' (search snippet, indexed 28 Nov, 07:33 EET)",
+            "keenable: https://notion.com/releases/page/8 'USD annual $10, monthly $12' (search snippet, indexed 20 Nov; 2024 announcement, single source for $12 monthly)"
+          ]
+        },
+        {
+          "name": "Business",
+          "monthly_usd": 24,
+          "yearly_usd_per_month": 20,
+          "status": "SINGLE-SOURCE",
+          "sources": [
+            "wayback: http://web.archive.org/web/20261202221151id_/https://www.notion.com/pricing shows $20 per seat/month (default yearly toggle) (07:32 EET)",
+            "keenable: https://notion.com/en-gb/pricing/us?country=US 'US$20 per member/month' (search snippet, indexed 20 Aug, 07:33 EET); https://notion.com/lp/lenny 'annual Notion Business plan is $240' (=$20x12)",
+            "keenable: https://notion.com/lp/lenny 'billed at $24 per member/month' (promo terms page, only monthly source; indexed 21 Nov, 07:34 EET)"
+          ]
+        },
+        {
+          "name": "Enterprise",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "wayback: raw capture shows Enterprise as contact-sales, no price (07:32 EET)"
+          ]
+        }
+      ],
+      "seat_rules": "Billed per member (paid seat); guests not billed; seat count synced each billing period, mid-term adds prorated. No minimum seats published. Sources: https://notion.com/help/billing and https://notion.com/help/billing-and-payment-info (Keenable snippets, 07:33 EET), pricing FAQ 'charged a fee per member'.",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "Live Keenable prompt AND live curl return NO prices (client-rendered; toggle 'Pay monthly / Pay yearly' not in server HTML). Static HTML (Wayback raw) only contains the default YEARLY values ($10/$20); a monthly number must come from a separate page. Rule: never read $10/$20 from raw HTML as monthly; never use Notion credit prices ($10 per 1,000 credits) or domain add-on ($8/$10 per domain) as seat prices; reject LinkedIn offer $22 (promo).",
+      "demo_safe": false,
+      "changed_vs_spike": "Business monthly $24 now has a first-party (promo page notion.com/lp/lenny) source rather than only third-party, but still single-source and indirect. Plus monthly $12 only from a 2024 first-party release note. Yearly $10/$20 verified (Wayback raw + Keenable index copies). Live fetch still returns no prices, so Notion is not demo-safe live; hard-code with citation."
+    },
+    {
+      "vendor": "Trello",
+      "pricing_url": "https://trello.com/pricing",
+      "model": "per-seat",
+      "free_tier": "Free for up to 10 collaborators per Workspace (Keenable live + curl text, 07:31-07:32 EET)",
+      "tiers": [
+        {
+          "name": "Standard",
+          "monthly_usd": 6,
+          "yearly_usd_per_month": 5,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://trello.com/pricing '$6 billed monthly' / '$5 per user/month if billed annually' (07:32 EET)",
+            "curl-text: https://trello.com/pricing visible text 'if billed annually ($6 billed monthly)' plus embedded page-model JSON pricing {monthly:6, annually:5} (07:31 EET)"
+          ]
+        },
+        {
+          "name": "Premium",
+          "monthly_usd": 12.5,
+          "yearly_usd_per_month": 10,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://trello.com/pricing '$12.50 billed monthly' / '$10 if billed annually' (07:32 EET)",
+            "curl-text: visible text and page-model JSON pricing {monthly:12.5, annually:10} (07:31 EET)"
+          ]
+        },
+        {
+          "name": "Enterprise",
+          "monthly_usd": null,
+          "yearly_usd_per_month": 17.5,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://trello.com/pricing '$17.50 per user/month billed annually ($210.00 annual price per user)' (07:32 EET)",
+            "curl-text: 'Per user/month - billed annually ($210.00 annual price per user)' (07:31 EET); no monthly option shown"
+          ]
+        }
+      ],
+      "seat_rules": "No minimum seats shown. Free workspace limit 10 collaborators. Guests on more than one board are Multi-Board Guests billed at the same rate as Standard/Premium members. Enterprise has unlimited Workspace collaborators. Source: curl raw text https://trello.com/pricing (07:31 EET); Keenable did not report minimums.",
+      "seat_rules_status": "SINGLE-SOURCE",
+      "extraction_trap": "Toggle trap is in the label text: the headline number is the ANNUAL price and the monthly price is in the small print '($6 billed monthly)'; do not take the first number as monthly. Keenable prints '$5USD' glued to 'USD' (reject currency glue). Enterprise has a yearly-only price and no monthly. Page text also mentions Atlassian Guard '$4/month/user', a separate add-on, not a plan price.",
+      "demo_safe": true,
+      "changed_vs_spike": "none (Standard $6/$5, Premium $12.50/$10, Enterprise yearly $17.50 all reconfirmed). Added: Multi-Board Guest billing rule and page-model JSON as stable machine-readable source."
+    },
+    {
+      "vendor": "Wrike",
+      "pricing_url": "https://www.wrike.com/price/",
+      "model": "per-seat (sold in groups of seats; annual billing only on the page)",
+      "free_tier": "Free $0/user/month, essential task management (first-party blog: unlimited users). Trial: 14 days, no card (blog).",
+      "tiers": [
+        {
+          "name": "Team (yearly billing $10 VERIFIED; monthly billing price NOT-PUBLISHED, page says amounts are annual-billing only)",
+          "monthly_usd": null,
+          "yearly_usd_per_month": 10,
+          "status": "VERIFIED",
+          "sources": [
+            "curl-text: https://www.wrike.com/price/ raw HTML visible text 'Team ... $10 user/month' + footnote 'The amount shown is priced per month and billed on an annual per-user basis.' (acquired 07:31 EET)",
+            "wayback: https://web.archive.org/web/20261202153420id_/https://www.wrike.com/price/ same $10 + same footnote (capture 2 Dec 17:34 EET, fetched 07:33)",
+            "keenable: https://wrike.com/blog/project-management-software-for-creatives and /blog/jira-integration (index copies acquired 1 Dec, 'Team $10 per user per month ... billed annually')",
+            "keenable-live: https://www.wrike.com/price/ FAILED, returned 'no prices' (Angular page) (acquired 07:31 EET)"
+          ]
+        },
+        {
+          "name": "Business (yearly billing $25 VERIFIED; monthly billing not offered: 'Business plans and above are only available as annual subscriptions')",
+          "monthly_usd": null,
+          "yearly_usd_per_month": 25,
+          "status": "VERIFIED",
+          "sources": [
+            "curl-text: https://www.wrike.com/price/ raw HTML 'Business ... $25 user/month' + annual-only FAQ sentence (acquired 07:31 EET)",
+            "wayback: https://web.archive.org/web/20261202153420id_/https://www.wrike.com/price/ same $25 and annual-only sentence (capture 2 Dec 17:34 EET, fetched 07:33)",
+            "keenable: https://wrike.com/blog/social-media-project-management-tools (pub 30 Nov, acquired 1 Dec, 'Business: $25 per user/month ... Prices are based on annual billing')"
+          ]
+        },
+        {
+          "name": "Pinnacle / Apex (Contact us, 'Connect with us for pricing')",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "curl-text: https://www.wrike.com/price/ (acquired 07:31 EET)"
+          ]
+        }
+      ],
+      "seat_rules": "Team: 2 to 15 users. Business: 5 to 200 users. Seats sold in groups of 5 (accounts up to 30 seats), 10 (30-100), 25 (above 100). Trial-completed accounts can self-purchase Team/Business for up to 15 users with no add-ons; larger needs a rep. Sources: curl raw HTML + FAQ JSON-LD, Wayback 2 Dec capture, and help.wrike.com Team-vs-Business comparison table (Keenable live 07:33: Team 2-15, Business 5-200; the 'up to 25' figure belongs to the 'Legacy Team' column; 'maximum of 15' individual licenses). Minor residual: help article 209605689 (index, acquired 26 Nov) says Business can be bought online up to 20 seats vs page's 15.",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "Keenable (cached and live, 0h) returns NO prices: the page is client-rendered and the extractor says content lacks prices. Page has NO monthly/yearly toggle: the single number is annual-billing per-user-per-month, stated only in a footnote ('priced per month and billed on an annual per-user basis'). Rule: never treat Wrike $10/$25 as monthly-billing prices; set monthly = null; read Team/Business numbers only from raw HTML text (JSON-LD has only a license FAQ, no Offer blocks); reject any Keenable result that lacks numbers.",
+      "demo_safe": false,
+      "changed_vs_spike": "Prices unchanged (Team $10, Business $25 yearly). Resolved: Wrike has no published monthly price (Business annual-only; Team monthly not stated), so spike's '—' becomes NOT-PUBLISHED/not offered. Spike said 'Business 5-200 users' correct; added Pinnacle/Apex custom (spike said Enterprise/Pinnacle). Spike seat bands confirmed; note legacy Team cap of 25 exists in help center. Third-party (not used) says Wrike Team ~$9.80 is an old price."
+    },
+    {
+      "vendor": "Smartsheet",
+      "pricing_url": "https://www.smartsheet.com/pricing",
+      "model": "per-seat (per Member; viewers/contributors free; Pro capped, Business has a minimum)",
+      "free_tier": "No free plan; 30-day free trial, no credit card (Keenable live 07:31 EET quoted '30 days free, no credit card required')",
+      "tiers": [
+        {
+          "name": "Pro (monthly billing $12, yearly billing $9; new customers only per help center)",
+          "monthly_usd": 12,
+          "yearly_usd_per_month": 9,
+          "status": "VERIFIED",
+          "sources": [
+            "curl-html: https://www.smartsheet.com/pricing raw DOM, plan-pro USD block: <span class='monthly-price'>12</span><span class='annual-price'>9</span>, toggle labelled 'Monthly pricing' / 'Yearly pricing' (acquired 07:31 EET)",
+            "wayback: https://web.archive.org/web/20261202153446id_/https://www.smartsheet.com/pricing same classes monthly-price 12, annual-price 9 (capture 2 Dec 17:34 EET, fetched 07:33)",
+            "keenable-live: https://www.smartsheet.com/pricing returned glued '129' for Pro USD (= 12 and 9 as two separate tokens; confirms the digit pair but not the split by itself) (acquired 07:33 EET)",
+            "keenable: https://smartsheet.com/content/smartsheet-faqs (first-party, pub 20 Apr, acquired 21 Nov) 'Pro plans starting at $9 per member per month ... billed annually ... Monthly billing is also available at higher per-member rates'"
+          ]
+        },
+        {
+          "name": "Business (yearly billing $19 VERIFIED; monthly billing $24 only first-party HTML, two captures)",
+          "monthly_usd": 24,
+          "yearly_usd_per_month": 19,
+          "status": "SINGLE-SOURCE",
+          "sources": [
+            "curl-html: https://www.smartsheet.com/pricing raw DOM plan-business USD block: monthly-price 24, annual-price 19 (acquired 07:31 EET)",
+            "wayback: https://web.archive.org/web/20261202153446id_/https://www.smartsheet.com/pricing monthly-price 24, annual-price 19 (capture 2 Dec 17:34 EET, fetched 07:33)",
+            "keenable: https://smartsheet.com/smartsheet-vs-trello and /smartsheet-vs-asana (first-party, acquired 21 and 14 Nov) 'Business Plan: $19/Member/month' (yearly only; confirms $19)",
+            "keenable-live: https://www.smartsheet.com/pricing returned NO Business USD numbers at all (acquired 07:33 EET); monthly $24 has no Keenable-read confirmation (third-party blogs say $24, not used)"
+          ]
+        },
+        {
+          "name": "Enterprise / Advanced Work Management (Custom pricing)",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "curl-html: https://www.smartsheet.com/pricing 'Custom pricing, 10+ Members' for Enterprise (acquired 07:31 EET)"
+          ]
+        }
+      ],
+      "seat_rules": "Pro: 1-10 Members (Max 10), unlimited Contributors. Business: 3+ Members (Min 3), unlimited Guests and Contributors. Enterprise: 10+ Members, custom. Sources: curl raw comparison table + plan boxes, Wayback 2 Dec capture, Keenable live 07:33 ('Max 10', 'Min 3'), help.smartsheet.com plan-features (index 21 Nov, 1-10 Members).",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "Digits are split across spans and the page renders ~13 currencies. Keenable markdown glues them: Pro USD becomes '$129' (12 monthly + 9 yearly), AUD '1713', CAD '1612', NZD '2015', and Business USD is dropped entirely; the live extractor said no USD price block exists. Keenable also mislabels toggles (said labels not mentioned). Rule: never read Smartsheet numbers from Keenable; parse raw DOM class monthly-price vs annual-price inside the span with class 'currency USD'; reject any 3-4 digit token for a per-seat price and any block without a currency class.",
+      "demo_safe": false,
+      "changed_vs_spike": "All values confirmed (Pro $12/$9, Business $24/$19, Pro max 10, Business min 3). New: monthly/yearly mapping now proven from DOM classes, not position; Business monthly $24 downgraded to SINGLE-SOURCE because Keenable cannot read it; help center says Pro is only available to new customers; Enterprise is 10+ Members. Third-party blogs all say $24 monthly (not used to verify)."
+    },
+    {
+      "vendor": "Basecamp",
+      "pricing_url": "https://basecamp.com/pricing",
+      "model": "flat (fixed package prices, no per-seat fees; user caps per package)",
+      "free_tier": "Basecamp Personal: free forever, 1 project, 1 GB storage, 3 users max (Keenable live + curl 07:31 EET). 30-day free trial on paid packages, no card.",
+      "tiers": [
+        {
+          "name": "Freelancer (monthly only; annual billing not offered; up to 5 users, 3 projects, 10 GB)",
+          "monthly_usd": 29,
+          "yearly_usd_per_month": null,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://basecamp.com/pricing '$29/mo ... up to 5 users' (acquired 07:31 EET)",
+            "curl-text: https://basecamp.com/pricing raw HTML '$29 /mo', '5 users max, no per-user fees'; 'Annual billing' is class='x' (feature not included) on this card (acquired 07:31 EET)",
+            "wayback: https://web.archive.org/web/20261202211756id_/https://basecamp.com/pricing same (capture 2 Dec 23:17 EET, fetched 07:32)"
+          ]
+        },
+        {
+          "name": "Pro (monthly only; up to 10 users, 8 projects, 25 GB)",
+          "monthly_usd": 79,
+          "yearly_usd_per_month": null,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://basecamp.com/pricing '$79/mo ... up to 10 users' (acquired 07:31 EET)",
+            "curl-text: https://basecamp.com/pricing raw HTML '$79 /mo', 'Up to 10 users, no per-user fees'; Annual billing not included (acquired 07:31 EET)",
+            "wayback: https://web.archive.org/web/20261202211756id_/https://basecamp.com/pricing same (capture 2 Dec 23:17 EET)"
+          ]
+        },
+        {
+          "name": "Pro Plus (monthly only; up to 15 users, 12 projects, 100 GB)",
+          "monthly_usd": 99,
+          "yearly_usd_per_month": null,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://basecamp.com/pricing '$99/mo ... up to 15 users' (acquired 07:31 EET)",
+            "curl-text: https://basecamp.com/pricing raw HTML '$99 /mo', 'Up to 15 users, no per-user fees'; Annual billing not included (acquired 07:31 EET)",
+            "wayback: https://web.archive.org/web/20261202211756id_/https://basecamp.com/pricing same (capture 2 Dec 23:17 EET)"
+          ]
+        },
+        {
+          "name": "Pro Unlimited (unlimited users; monthly billing $329 stated only in FAQ; yearly billing $199/mo billed annually on the card)",
+          "monthly_usd": 329,
+          "yearly_usd_per_month": 199,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://basecamp.com/pricing card '$199/mo, billed annually' and FAQ 'pay $329/month total on Pro Unlimited' (acquired 07:31 EET)",
+            "curl-text: https://basecamp.com/pricing raw HTML card '$199 /mo, billed annually' + same FAQ question with $329/month (acquired 07:31 EET)",
+            "wayback: https://web.archive.org/web/20261202211756id_/https://basecamp.com/pricing same $199 and $329 FAQ (capture 2 Dec 23:17 EET, fetched 07:32)",
+            "keenable: https://basecamp.com/pricing (index, acquired 19 Nov) card text '$199/mo, billed annually ... $329/mo if billed monthly' (explicit monthly label, since removed from the card)"
+          ]
+        }
+      ],
+      "seat_rules": "No per-seat pricing: 'no per-user fees' on every paid package. Caps: Free 3 users; Freelancer up to 5; Pro up to 10; Pro Plus up to 15; Pro Unlimited unlimited users. Every added person counts toward the cap (clients/guests included, FAQ). Only Pro Unlimited has an annual billing option ('Annual billing' crossed out on the other three cards). Confirmed by Keenable live, curl raw HTML and Wayback 2 Dec capture.",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "Cards show one price each with '/mo'; Keenable's prompt output says yearly 'Not specified' for three tiers and monthly 'Not specified' for Pro Unlimited because the $329 monthly price now lives only in an FAQ question, not on the card. Absence of a yearly number means annual billing is not offered, not missing data. JSON-LD has no Offer/price block (WebPage description even renders 'Paid plans run  to /mo' with the numbers stripped). Rule: for flat vendors set yearly = null unless the card says 'billed annually'; take Pro Unlimited monthly only from the FAQ phrase containing '$329'; never divide by seats (engine N/A for per-seat comparisons).",
+      "demo_safe": true,
+      "changed_vs_spike": "Prices unchanged: Freelancer $29, Pro $79, Pro Plus $99, Pro Unlimited $329 monthly / $199 yearly. Corrections: Free plan is 1 project AND max 3 users, 1 GB (spike listed only 1 project); yearly billing is not offered on Freelancer/Pro/Pro Plus (spike left them blank without saying so); the card no longer says '$329/mo if billed monthly', the $329 now appears only in the FAQ (wording 'pay $329/month total', no 'billed monthly' phrase), so the spike's Wayback 20261110 card quote is stale in form but the number still holds. Basecamp Pro Unlimited monthly shown as $329 is also supported by the 19 Nov index copy."
+    },
+    {
+      "vendor": "Teamwork.com",
+      "pricing_url": "https://www.teamwork.com/pricing/",
+      "model": "per-seat",
+      "free_tier": "Free Forever: max 5 users, 5 projects, 100 MB storage (raw pricing-page text and Keenable live agree; support.teamwork.com compare page: Max 5 users)",
+      "tiers": [
+        {
+          "name": "Basics",
+          "monthly_usd": 13.99,
+          "yearly_usd_per_month": 9.99,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://www.teamwork.com/pricing/ yearly 9.99 only; monthly NOT returned by prompt (acquired 07:31 EET)",
+            "curl-jsonld: https://www.teamwork.com/pricing/ Offer 'Basics (Yearly)' 9.99 category Yearly, 'Basics (Monthly)' 13.99 category Monthly (acquired 07:31 EET)",
+            "curl-text: https://teamwork.com/pricing.md table columns 'Price billed yearly' $9.99 / 'Price billed monthly' $13.99 (acquired 07:33 EET)"
+          ]
+        },
+        {
+          "name": "Accelerate",
+          "monthly_usd": 29.99,
+          "yearly_usd_per_month": 24.99,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://www.teamwork.com/pricing/ yearly 24.99 only; monthly NOT returned by prompt (acquired 07:31 EET)",
+            "curl-jsonld: https://www.teamwork.com/pricing/ Offer 'Accelerate (Yearly)' 24.99 / 'Accelerate (Monthly)' 29.99, labelled by category field not position (acquired 07:31 EET)",
+            "curl-text: https://teamwork.com/pricing.md 'billed yearly' $24.99 / 'billed monthly' $29.99 (acquired 07:33 EET)"
+          ]
+        },
+        {
+          "name": "Optimize",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "keenable-live: https://www.teamwork.com/pricing/ 'Let's talk' (acquired 07:31 EET)",
+            "curl-text: https://teamwork.com/pricing.md 'priced on request (book a demo)' (acquired 07:33 EET)"
+          ]
+        },
+        {
+          "name": "Enterprise",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "keenable-live: https://www.teamwork.com/pricing/ 'Let's talk' (acquired 07:31 EET)",
+            "curl-text: https://teamwork.com/pricing.md 'priced on request' (acquired 07:33 EET)"
+          ]
+        }
+      ],
+      "seat_rules": "Basics min 3 users; Accelerate min 5 users; Optimize min 5 users (support page only, price unpublished so irrelevant); Free max 5 users; Enterprise contact sales. Sources: curl raw HTML of https://www.teamwork.com/pricing/ comparison row 'Number of users: Max 5 / Min 3 / Min 5' (07:31 EET); curl https://support.teamwork.com/projects/subscription/compare-teamwork-plans 'Max. 5 / Min. 3 / Min. 5 / Min. 5' (07:33 EET); curl https://teamwork.com/pricing.md 'Max 5 / Min 3 / Min 5' (07:33 EET). The Keenable live prompt on the pricing page returned 'not stated' for minimums (it misses the comparison table), so min seats are extractable only from raw text. No bucket rules published; FAQ says users can be added/removed anytime, reductions apply from next billing cycle. Monthly is ~29% above yearly per vendor text.",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "Keenable live prompt returns yearly prices only and says monthly and minimum seats are 'not on the page' (both exist: JSON-LD Offers with category Monthly/Yearly, and a 'Number of users' comparison row). Rule: take monthly/yearly from JSON-LD Offer name+category (never by position, the card shows only the yearly number with the label 'user/month billed yearly'), and min seats from the comparison-table row or pricing.md; never treat a null from the prompt as 'no minimum'.",
+      "demo_safe": false,
+      "changed_vs_spike": "Prices unchanged (Basics 13.99/9.99, Accelerate 29.99/24.99). Changed: seat minimums are now first-party VERIFIED (Basics min 3, Accelerate min 5, Optimize min 5, Free max 5); the spike said 'not on page, third party only', but they are on the raw pricing page comparison table, the support compare page and pricing.md. Monthly prices gain a second first-party source (pricing.md). demo_safe stays false only because the Keenable live prompt misses monthly and minimums."
+    },
+    {
+      "vendor": "Airtable",
+      "pricing_url": "https://www.airtable.com/pricing",
+      "model": "per-seat",
+      "free_tier": "Free: up to 5 editors/creators (unlimited read-only, up to 50 commenters), 1,000 records per base, 1 GB attachments per base, 500 AI credits per editor",
+      "tiers": [
+        {
+          "name": "Team",
+          "monthly_usd": 24,
+          "yearly_usd_per_month": 20,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://www.airtable.com/pricing '$24 billed monthly' / '$20 per seat/month billed annually' (acquired 07:31 EET)",
+            "curl-text: https://www.airtable.com/pricing raw HTML embedded plan data: monthlyPlansToDisplay 'Team Monthly' costPerUserPerMonthInCents 2400; annualPlansToDisplay 'Team Annual' 2000; FAQ text '$20/user/month when billed annually' (acquired 07:31 EET)",
+            "help-page: https://support.airtable.com/docs/en/airtable-plans 'Team: $24 per collaborator per month billed monthly or $20 ... billed annually' (acquired 07:32 EET)"
+          ]
+        },
+        {
+          "name": "Business",
+          "monthly_usd": 54,
+          "yearly_usd_per_month": 45,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://www.airtable.com/pricing '$54 billed monthly' / '$45 per seat/month billed annually' (acquired 07:31 EET)",
+            "curl-text: https://www.airtable.com/pricing embedded plan data 'Monthly Self-serve Business' 5400 cents; 'Annual Self-serve Business' 4500 cents; FAQ '$45/user/month when billed annually' (acquired 07:31 EET)",
+            "help-page: https://support.airtable.com/docs/en/airtable-plans 'Business: $54 ... monthly or $45 ... annually' (acquired 07:32 EET)"
+          ]
+        },
+        {
+          "name": "Enterprise Scale",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "keenable-live: https://www.airtable.com/pricing 'Contact Sales' (acquired 07:31 EET)",
+            "curl-text: https://www.airtable.com/pricing embedded plan data costPerUserPerMonthInCents 0 = custom (acquired 07:31 EET)"
+          ]
+        }
+      ],
+      "seat_rules": "No minimum seat count published anywhere checked (pricing page, help page). Billing unit is per seat, prorated. CONFLICT on who counts as a seat: pricing page FAQ (Keenable live + raw HTML) says Team and Business charge users with EDIT permission on at least one base; help page https://support.airtable.com/docs/en/airtable-plans (curl, 07:32 EET) says Team bills collaborators with COMMENTER or higher, Business bills Editor or higher. Read-only collaborators, form submissions and share links are free on paid plans (both sources agree). Free plan: max 5 editors/creators.",
+      "seat_rules_status": "CONFLICT",
+      "extraction_trap": "Prices are clean via Keenable live, and the page embeds plan data in JSON (costPerUserPerMonthInCents) so a second extractor is easy. Trap is the seat definition: Keenable's prompt echoes the pricing FAQ 'edit permissions' while the help page says Team bills Commenter+. Also the page has a Monthly/Annual toggle; the label 'billed monthly' vs 'billed annually' must be taken from text, and the JSON has extra legacy entries (Pro Starter Pack 24/20) that duplicate Team prices; ignore them. Rule: price book uses editor-count as seat and flags Team commenters as an unresolved caveat.",
+      "demo_safe": true,
+      "changed_vs_spike": "Prices unchanged (Team 24/20, Business 54/45). Changed: the spike treated seat rules as clean ('None'); there is now a first-party conflict on who is billed on Team (Edit per pricing FAQ vs Commenter+ per help page). Free tier now has precise caps (5 editors, 50 commenters, 1,000 records/base)."
+    },
+    {
+      "vendor": "Jira",
+      "pricing_url": "https://www.atlassian.com/software/jira/pricing",
+      "model": "tiered-by-band",
+      "free_tier": "Free: up to 10 users, 2 GB storage (Keenable live + raw JSON-LD 'Free forever for 10 users' and '2 GB of storage')",
+      "tiers": [
+        {
+          "name": "Standard",
+          "monthly_usd": 9.7,
+          "yearly_usd_per_month": null,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://www.atlassian.com/licensing/jira-software 'Standard Monthly: 1-100 users USD 9.70/user; 101-250 USD 8.20; 251-1,000 USD 6.85' and 'Standard Annual: 1-10 USD 950; 11-15 USD 1,450; 16-25 USD 2,450; 26-50 USD 4,850; 51-100 USD 9,700; 101-200 USD 18,000; 201-300 USD 25,500' (acquired 07:32 EET)",
+            "curl-jsonld: https://www.atlassian.com/software/jira/pricing raw HTML embedded price catalogue 'Jira, Standard, Monthly (USD)' GRADUATED tiers 970/820/685 cents, and 'Jira, Standard, Annual (USD)' flat band amounts 95000/145000/245000/485000/970000/1800000/2550000 cents (acquired 07:31 EET)",
+            "keenable-live: https://www.atlassian.com/software/jira/pricing JSON-LD-derived $8.48/user/month, no billing label, no annual (acquired 07:31 EET); $8.48 = blended average at the 300-user default (100*9.70+150*8.20+50*6.85)/300, not a per-seat rate"
+          ]
+        },
+        {
+          "name": "Premium",
+          "monthly_usd": 19.6,
+          "yearly_usd_per_month": null,
+          "status": "VERIFIED",
+          "sources": [
+            "keenable-live: https://www.atlassian.com/licensing/jira-software 'Premium Monthly: 1-100 USD 19.60/user; 101-250 USD 14.65; 251-1,000 USD 10.20' and 'Premium Annual: 1-10 USD 1,950; 11-15 USD 2,950; 16-25 USD 4,900; 26-50 USD 9,800; 51-100 USD 19,500; 101-200 USD 34,500; 201-300 USD 46,500' (acquired 07:32 EET)",
+            "curl-jsonld: https://www.atlassian.com/software/jira/pricing embedded catalogue 'Jira, Premium, Monthly (USD)' 1960/1465/1020 cents graduated and 'Premium, Annual (USD)' flat 195000/295000/490000/980000/1950000/3450000/4650000 cents (acquired 07:31 EET)",
+            "keenable-live: https://www.atlassian.com/software/jira/pricing $15.56 = blended average at 300 users (100*19.60+150*14.65+50*10.20)/300 (acquired 07:31 EET)"
+          ]
+        },
+        {
+          "name": "Enterprise",
+          "monthly_usd": null,
+          "yearly_usd_per_month": null,
+          "status": "NOT-PUBLISHED",
+          "sources": [
+            "keenable-live: https://www.atlassian.com/software/jira/pricing 'annual only, contact sales' (acquired 07:31 EET)",
+            "curl-text: https://www.atlassian.com/software/jira/pricing raw FAQ 'Contact our sales team for Enterprise pricing, available only for annual subscriptions' (acquired 07:31 EET)"
+          ]
+        }
+      ],
+      "seat_rules": "Two different structures, both VERIFIED. MONTHLY billing: graduated per-user marginal rate by band (Standard $9.70 for users 1-100, $8.20 for 101-250, $6.85 for 251-1,000, $6.20 for 1,001-2,500; Premium $19.60 / $14.65 / $10.20 / $9.90), charged on exact user count, hourly auto-scaling. ANNUAL billing: flat total per year per user-count band, charged for the band containing your user count (Standard 1-10 $950, 11-15 $1,450, 16-25 $2,450, 26-50 $4,850, 51-100 $9,700, 101-200 $18,000, 201-300 $25,500; Premium 1-10 $1,950, 11-15 $2,950, 16-25 $4,900, 26-50 $9,800, 51-100 $19,500, 101-200 $34,500, 201-300 $46,500). Effective annual per-user-per-month = band price / (users*12), e.g. at 10 users Standard $7.92 / Premium $16.25; at 50 users $8.08 / $16.33; at 100 users $8.08 / $16.25; at 300 users $7.08 / $12.92. Monthly effective at 10 users is $9.70 / $19.60, at 50 users the same. No minimum paid users stated; Free is capped at 10 users; site cap 100,000 users. Pricing page default shows 300 users.",
+      "seat_rules_status": "VERIFIED",
+      "extraction_trap": "Keenable live on /software/jira/pricing returns '$8.48' and '$15.56' labelled monthly with no annual, which look like per-seat rates but are the blended monthly average at the 300-user default (graduated tiers); a naive per-seat price book would be wrong for any other team size, and annual billing has no per-seat figure at all. Rule: never ingest the pricing-page single number; ingest the licensing-page tables (https://www.atlassian.com/licensing/jira-software) or the embedded catalogue, store monthly as graduated marginal rates and annual as flat band totals, and compute effective per-seat from the user count.",
+      "demo_safe": false,
+      "changed_vs_spike": "Spike carried 'Standard $8.48 / tiered, Premium $15.56 / tiered, yearly missing'. Now: $8.48 and $15.56 are blended averages at 300 users, not per-seat rates; the true monthly marginal rate is $9.70 / $19.60 for users 1-100; annual billing is flat per band (full tables above). The Jira Community post cited as stale 'from $7.53 / $13.53' is not first-party pricing and was not used. demo_safe false because the pricing page via Keenable gives only the misleading blended number and no annual price; use the licensing page instead."
+    }
+  ],
+  "stale_claims": {
+    "claims": [
+      {
+        "claim": "ClickUp help center 'ClickUp vs Monday.com' still shows old ClickUp Unlimited $7 / Business $12",
+        "url": "https://help.clickup.com/hc/en-us/articles/40980356364311",
+        "still_live": true,
+        "quote": "Unlimited: $7/user/month; Business: $12/user/month",
+        "checked_at": "2026-12-03",
+        "note": "Keenable live fetch (max_age 0) OK; page says 'verified in April 2026'. curl returns 403 (5.5KB bot block), so only Keenable can read it. Lead beat holds."
+      },
+      {
+        "claim": "ClickUp help center 'ClickUp vs Asana' still shows ClickUp Unlimited $7 / Business $12",
+        "url": "https://help.clickup.com/hc/en-us/articles/40976728236951",
+        "still_live": true,
+        "quote": "| Unlimited | $7/user/month |",
+        "checked_at": "2026-12-03",
+        "note": "Keenable live fetch OK, 'Pricing and features were verified in April 2026'. curl 403. Business row also still $12. True today: Core $9 / Business $17 yearly."
+      },
+      {
+        "claim": "Asana best-project-management-software guide (pub 2026-10-27) still lists ClickUp $7 Unlimited / $12 Business",
+        "url": "https://asana.com/resources/best-project-management-software",
+        "still_live": true,
+        "quote": "$7 Unlimited $12 Business",
+        "checked_at": "2026-12-03",
+        "note": "Both Keenable live fetch (Published 2026-10-27) and curl (HTTP 200) show it. Page also contains other $9 figures (monday Basic), so quote the ClickUp table row only."
+      },
+      {
+        "claim": "Asana best-task-management-software still shows ClickUp $7 Unlimited",
+        "url": "https://asana.com/resources/best-task-management-software",
+        "still_live": true,
+        "quote": "$7 Unlimited Trello Team / individual",
+        "checked_at": "2026-12-03",
+        "note": "curl 200, pub 2026-10-23. Same table family as the project-management guide."
+      },
+      {
+        "claim": "Asana best-resource-management-software still shows ClickUp 'Unlimited: $7; Business: $12'",
+        "url": "https://asana.com/resources/best-resource-management-software",
+        "still_live": true,
+        "quote": "Unlimited: $7; Business: $12",
+        "checked_at": "2026-12-03",
+        "note": "curl 200, pub 2026-10-29. Not in the price book table as a ClickUp row before; it states $7 explicitly."
+      },
+      {
+        "claim": "Asana best-team-collaboration-software still shows ClickUp '$8 Core ... legacy Unlimited $7'",
+        "url": "https://asana.com/resources/best-team-collaboration-software",
+        "still_live": true,
+        "quote": "$8 Core (AI credits included); legacy Unlimited $7",
+        "checked_at": "2026-12-03",
+        "note": "curl 200, pub 2026-10-27. Calls $7 'legacy', so weakest of the four for the lead beat."
+      },
+      {
+        "claim": "Wrike compare page still shows ClickUp ~$7-$10 and Wrike Team ~$9.80",
+        "url": "https://www.wrike.com/compare/wrike-vs-clickup/",
+        "still_live": true,
+        "quote": "Team (~$9.80/user)",
+        "checked_at": "2026-12-03",
+        "note": "curl 200 (1.27MB). Also 'Unlimited (~$7-$10/user)'. Not re-fetched via Keenable (curl only). True: ClickUp Core $9, Wrike Team $10."
+      },
+      {
+        "claim": "Atlassian community Jira setup guide still shows Standard from $7.53 (Premium $13.53)",
+        "url": "https://community.atlassian.com/forums/discussion/2955217/the-ultimate-jira-setup-guide-2026",
+        "still_live": true,
+        "quote": "Standard plan starts from $7.53 per user/month",
+        "checked_at": "2026-12-03",
+        "note": "curl 200. Published 2025-02-25. Community post, so quasi-first-party. Not re-fetched via Keenable."
+      },
+      {
+        "claim": "NEW: Smartsheet's own comparison page lists Smartsheet $7, monday $8, Wrike $9.80, ClickUp $10 as starting per-user prices",
+        "url": "https://www.smartsheet.com/s/top-10-pm",
+        "still_live": true,
+        "quote": "Starting per-user price for a team $7/mo per user $8/mo per user $9.80/mo per user",
+        "checked_at": "2026-12-03",
+        "note": "Keenable live + curl both confirm; column order Smartsheet, monday.com, Wrike, ClickUp. Stale-low: Smartsheet Pro now $9 yearly/$12 monthly; monday Basic $9 (was $8). Dating: monday's own blog dated 2024-01-11 says Basic up $1 to $9 (new subs 11 Jan 2024, existing 16 Feb 2024). Wayback id_ capture 2024-06-01 of smartsheet.com/pricing shows Pro $7 yearly/$9 monthly; capture 2025-10-01 shows $9 yearly/$12 monthly, so Smartsheet rose between those. Third-party pricehiked.com says Apr 2024 but admits placeholder date. ClickUp $10 here is stale-HIGH, wrong direction. Wayback later became unreachable so the exact Smartsheet date was not narrowed."
+      },
+      {
+        "claim": "NEW: Notion's own industry page still states Plus $8 yearly/$10 monthly and Business $15 yearly/$18 monthly",
+        "url": "https://www.notion.com/fr/md/industry-page-parent",
+        "still_live": true,
+        "quote": "Plus: $8 per user/month (billed annually) or $10 (billed monthly)",
+        "checked_at": "2026-12-03",
+        "note": "Keenable live (max_age 0) and curl 200 both confirm; also 'Business: $15 ... or $18 (billed monthly)'. True: Plus $10/$12, Business $20/$24. Dated: Notion release note 2025-05-13 (notion.com/releases/2025-05-13) raised Business $15 to $20; toolsgavel.com and nuclino confirm; archived pricing copies 12 May ($15) vs 16 May 2025 ($20). Plus $8 to $10 change has no clean date: sources say Plus 'stayed at $10', so only the Business part is solidly dated."
+      },
+      {
+        "claim": "NEW: Atlassian's own test-management article states Jira Standard from $7.53 and Premium $13.53",
+        "url": "https://www.atlassian.com/agile/software-development/test-management",
+        "still_live": true,
+        "quote": "Standard plans begin at $7.53 per user per month",
+        "checked_at": "2026-12-03",
+        "note": "Keenable live + curl confirm; datePublished 2026-02-27, dateModified 2026-09-11, so it was edited right before the rise yet still stale. True now $8.48/$15.56 monthly from 13 Oct 2026 (Atlassian pricing FAQ via breme.com.au; PricingSaaS: $7.91 to $8.48). $7.53 predates the earlier $7.91 step, so it is two rises old. Same caveat as before: price varies by user band, so use as backup."
+      },
+      {
+        "claim": "NEW: Teamwork.com's own blog posts (competitor first-party) state ClickUp Unlimited $7 / Business $12; one says $5",
+        "url": "https://www.teamwork.com/blog/project-planning-tools",
+        "still_live": true,
+        "quote": "Unlimited: $7/user/month (billed annually)",
+        "checked_at": "2026-12-03",
+        "note": "Keenable live + curl confirm. datePublished 2026-06-19, dateModified 2026-11-17. Same $7/$12 on /blog/task-management-tools (pub 2026-05-20, mod 2026-11-17) and /blog/best-project-collaboration-tools (pub 2026-04-22). /blog/monday-alternatives (pub 2026-09-18) says ClickUp Unlimited $5, an even older price. Dated evidence for the ClickUp change is from the prior spike: $7 until at least 27 Oct, gone by 1 Nov 2026."
+      }
+    ],
+    "new_finds": [
+      "https://www.smartsheet.com/s/top-10-pm (Smartsheet's own comparison table: Smartsheet $7, monday $8, Wrike $9.80; ClickUp $10 is stale-high). Smartsheet Pro is $9 yearly now; monday Basic moved $8 to $9 on 11 Jan 2024 per monday's own blog https://monday.com/blog/updates/new-list-pricing-for-monday-com-products. Strongest new find because it shows 3 vendors in one table.",
+      "https://www.notion.com/fr/md/industry-page-parent (Notion first-party: Plus $8/$10 mo, Business $15/$18 mo; true Business is $20 since the 13 May 2025 release note https://www.notion.com/releases/2025-05-13)",
+      "https://www.atlassian.com/agile/software-development/test-management (Atlassian first-party: Jira Standard $7.53, Premium $13.53; true $8.48/$15.56 since 13 Oct 2026)",
+      "https://www.teamwork.com/blog/project-planning-tools plus /blog/task-management-tools and /blog/best-project-collaboration-tools (Teamwork first-party blogs: ClickUp $7/$12; /blog/monday-alternatives says ClickUp $5)",
+      "https://www.smartsheet.com/best-spreadsheet-apps-complete-comparison-guide (Smartsheet first-party, pub 2016-12-13: Pro $7, Business $25; stale-low for Pro, but a 2016 page so weak demo value)",
+      "https://www.asana.com/resources/best-resource-management-software states ClickUp $7/$12 explicitly, and monday 'Starter: $7; Pro: $12' for a different product line; the ClickUp row is the usable one"
+    ],
+    "lead_beat_ok": true,
+    "summary": "Lead beat holds. Both ClickUp help-center articles still show Unlimited $7 / Business $12 ('verified in April 2026'), readable only via Keenable live fetch because curl gets 403. All four Asana guides, the Wrike compare page and the Atlassian community Jira page are still live with the old lower prices (curl 200 on all). I used 12 of 15 Keenable searches. Best new finds: Smartsheet's own comparison table (https://www.smartsheet.com/s/top-10-pm) shows Smartsheet $7 and monday $8 and Wrike $9.80, with monday's own blog dating the $8 to $9 change at 11 Jan 2024. Notion's first-party page still says Business $15, and Notion's release note dates the change to $20 on 13 May 2025. Atlassian's test-management article still says Jira Standard $7.53 (true $8.48 since 13 Oct 2026). Teamwork.com's blogs still say ClickUp $7. Caveats: Wayback became unreachable mid-run, so the Smartsheet Pro $7 to $9 change is only bracketed between the 1 Jun 2024 and 1 Oct 2025 captures. The Notion Plus $8 to $10 change is undated. Wrike, the Jira community page and three of the Asana pages were re-checked by curl only, not by Keenable live fetch. The Asana PM page also carries other $9 figures, so quote only the ClickUp row on stage. No Linear, Trello, Airtable or monday first-party stale-low page turned up: Trello, Linear and Airtable pages match the price book. No files written and no keys touched."
+  }
+}
