@@ -6,6 +6,9 @@
  *   creem - real CREEM checkout (test mode with a creem_test_ key).
  * Force one with PAYMENT_MODE=stub|creem.
  *
+ * FREE_TRIAL=on (for debugging): every report opens by itself, nobody is sent to pay.
+ * The payment mode and the CREEM keys stay as they are; remove FREE_TRIAL to take payment again.
+ *
  * A report is unlocked only by the server: from the CREEM webhook, or by asking CREEM for the
  * checkout status when the user comes back. The redirect itself is never taken as proof.
  */
@@ -30,7 +33,27 @@ export function isPlan(value: unknown): value is Plan {
   return typeof value === "string" && value in PLANS;
 }
 
-export async function markPaid(id: string, provider: PaymentMode): Promise<StoredReport | null> {
+/** True while FREE_TRIAL=on: reports open without payment. */
+export function freeTrial(): boolean {
+  return process.env.FREE_TRIAL === "on";
+}
+
+/**
+ * True while DEMO_UNLOCK=on: the found screen shows a small button (bottom right, or Alt+U) that opens a
+ * report without payment (POST /api/demo/unlock). For showing the flow on stage: the CREEM payment page
+ * is shown as usual, and the presenter opens the results with the button instead of typing a card.
+ */
+export function demoUnlock(): boolean {
+  return process.env.DEMO_UNLOCK === "on";
+}
+
+/** With FREE_TRIAL=on, opens the report without payment. Otherwise returns it unchanged. */
+export async function openIfFreeTrial(report: StoredReport): Promise<StoredReport> {
+  if (!freeTrial() || report.unlocked) return report;
+  return (await markPaid(report.id, "trial")) ?? report;
+}
+
+export async function markPaid(id: string, provider: PaymentMode | "trial"): Promise<StoredReport | null> {
   return updateReport(id, (report) => {
     if (report.unlocked) return; // webhook and return-check can both arrive; unlocking twice is harmless
     report.unlocked = true;

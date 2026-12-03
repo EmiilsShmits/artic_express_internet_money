@@ -6,8 +6,9 @@
 import { closeStaleHelp } from "@/lib/agents/help";
 import { fail, json, preflight } from "@/lib/http";
 import { RESEARCH_TIMEOUT_MS } from "@/lib/jobs";
-import { confirmPayment } from "@/lib/payments";
+import { confirmPayment, openIfFreeTrial } from "@/lib/payments";
 import { toPublicReport } from "@/lib/public-report";
+import { jobsRunHere } from "@/lib/queue";
 import { getReport, updateReport } from "@/lib/store";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +20,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const unfinished = report.status === "queued" || report.status === "running";
   if (
     unfinished &&
-    (Date.parse(report.updatedAt) < Date.now() - process.uptime() * 1000 || // last written before a restart
+    // Last written before this process restarted: only a sign of lost work when the job ran in this process.
+    // With a separate worker, an interrupted job is put back in line by the worker itself.
+    ((jobsRunHere() && Date.parse(report.updatedAt) < Date.now() - process.uptime() * 1000) ||
       Date.now() - Date.parse(report.updatedAt) > RESEARCH_TIMEOUT_MS + 60_000)
   ) {
     report =
@@ -35,6 +38,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (new URL(request.url).searchParams.get("confirm") === "1") {
     report = await confirmPayment(report);
   }
+
+  report = await openIfFreeTrial(report);
 
   return json(toPublicReport(report));
 }

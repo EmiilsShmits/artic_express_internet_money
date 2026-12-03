@@ -11,6 +11,12 @@ import { Button, EASE } from "@/components/ui";
 
 type Panel = "forme" | "myself" | null;
 
+/** The link that goes with a fix, named after what it opens (by the finding's kind). */
+const OPEN_LABEL: Record<string, string> = {
+  listing: "Open the listing",
+  review: "Open the review page",
+};
+
 export function FixRow({
   fix,
   number,
@@ -69,7 +75,7 @@ export function FixRow({
           )}
 
           {/* A ready change, such as a rewritten line: what it says now, and what it could say. */}
-          {fix.change && (fix.change.before || fix.change.after) && (
+          {fix.change && (fix.change.before || fix.change.after || fix.change.url) && (
             <div className="mt-4 rounded-2xl bg-mist p-4 sm:p-5">
               <p className="text-[12px] font-semibold uppercase tracking-wider text-ink-faint">{fix.change.label}</p>
               {fix.change.before && (
@@ -91,7 +97,7 @@ export function FixRow({
                   rel="noreferrer"
                   className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-accent-deep hover:underline"
                 >
-                  Open it <Arrow className="size-3.5" />
+                  {OPEN_LABEL[fix.kind ?? ""] ?? "Open it"} <Arrow className="size-3.5" />
                 </a>
               )}
             </div>

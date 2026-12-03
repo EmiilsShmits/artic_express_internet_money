@@ -7,8 +7,9 @@ import { agentProblems } from "@/lib/agents/help";
 import { listSkills, loadKnowledge } from "@/lib/agents/load";
 import { allAgents } from "@/lib/agents/registry";
 import { json } from "@/lib/http";
-import { paymentMode } from "@/lib/payments";
+import { demoUnlock, freeTrial, paymentMode } from "@/lib/payments";
 import { providers } from "@/lib/providers";
+import { appRole, queueStatus } from "@/lib/queue";
 
 // Once when this route loads, so a wrongly filled-in agent shows up in the server log (console.error).
 agentProblems();
@@ -43,10 +44,17 @@ function providerList() {
   }));
 }
 
-export function GET() {
+export async function GET() {
   return json({
     ok: true,
+    role: appRole(),
+    // Where research and help run. With a worker: how many jobs wait and when the worker was last seen.
+    jobs: await queueStatus(),
     payment: paymentMode(),
+    // FREE_TRIAL=on: reports open without payment (debugging). The payment mode above stays as it is.
+    freeTrial: freeTrial(),
+    // DEMO_UNLOCK=on: the found screen has a small button that opens a report without payment (for demos).
+    demoUnlock: demoUnlock(),
     creemProductSet: Boolean(process.env.CREEM_PRODUCT_UNLOCK),
     creemWebhookSecretSet: Boolean(process.env.CREEM_WEBHOOK_SECRET),
     keenable: process.env.KEENABLE_API_KEY ? "key" : "keyless",

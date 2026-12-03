@@ -12,4 +12,5 @@ import newWebsite from "./new-website/agent";
 import reviews from "./reviews/agent";
 import websiteCheck from "./website-check/agent";
 
-export const agents: CardAgent[] = [websiteCheck, reviews, competitors, newWebsite, fixHelp];
+// `competitors` is first so that its description of the business is the one the report shows.
+export const agents: CardAgent[] = [competitors, websiteCheck, reviews, newWebsite, fixHelp];

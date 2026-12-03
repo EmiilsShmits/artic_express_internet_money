@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { getFindings, getPartners, openResults, priceFor } from "@/ux/api";
+import { demoUnlock, demoUnlockOffered, getFindings, getPartners, openResults, paymentIsReal, priceFor } from "@/ux/api";
 import { BRAND } from "@/ux/brand";
 import { LiveError } from "@/ux/live";
 import { useSession } from "@/ux/session";
@@ -23,6 +23,19 @@ export default function FoundPage() {
   const [opening, setOpening] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const pay = BRAND.payments;
+  /** True when opening costs money: the server has a CREEM key. */
+  const [realPay, setRealPay] = useState(false);
+  /** True when the server offers the demo unlock (DEMO_UNLOCK=on): a small button opens the results without payment. */
+  const [demo, setDemo] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void paymentIsReal().then((real) => alive && setRealPay(real));
+    void demoUnlockOffered().then((offered) => alive && setDemo(offered));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -37,6 +50,28 @@ export default function FoundPage() {
       alive = false;
     };
   }, [session.checkupId]);
+
+  /** Demo unlock: opens the results on the server, then shows the screen the owner sees after paying. */
+  const demoOpen = async () => {
+    const id = session.checkupId;
+    if (!demo || !id || !findings?.live || findings.unlocked) return;
+    try {
+      await demoUnlock(id);
+      router.push(`/pay/done?checkup=${encodeURIComponent(id)}`);
+    } catch (error) {
+      setOpenError(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    }
+  };
+
+  // Alt+U does the same as the small demo button.
+  useEffect(() => {
+    if (!demo) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey && event.code === "KeyU") void demoOpen();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   if (problem) {
     const running = problem instanceof LiveError && problem.kind === "running";
@@ -64,6 +99,7 @@ export default function FoundPage() {
   // A real check-up opens as a whole, and the server says whether it is open.
   const isOwned = (id: string) => (findings.live ? Boolean(findings.unlocked) : session.unlocked.includes(id));
   const everythingOpen = cards.length > 0 && cards.every((c) => isOwned(c.id));
+  const demoReady = demo && Boolean(findings.live) && !findings.unlocked;
   const open = cards.filter((c) => !isOwned(c.id));
   const picked = session.picked.filter((id) => open.some((c) => c.id === id));
   const total = priceFor(cards, picked);
@@ -85,7 +121,8 @@ export default function FoundPage() {
     setOpening(true);
     setOpenError(null);
     try {
-      await openResults(session.checkupId);
+      // With a CREEM key the browser now leaves for the payment page and comes back on /pay/done.
+      if ((await openResults(session.checkupId)) === "paying") return;
       update({ unlocked: Array.from(new Set([...session.unlocked, ...cards.map((c) => c.id)])), picked: [] });
       router.push("/results");
     } catch (error) {
@@ -218,12 +255,28 @@ export default function FoundPage() {
               </Button>
             ) : (
               <Button onClick={openAll} size="lg" className="!h-12" disabled={opening}>
-                {opening ? "Opening…" : `Open all ${totals.things} results`}
+                {opening ? (realPay ? "Going to payment…" : "Opening…") : `Open all ${totals.things} results`}
                 <Arrow className="size-[18px]" />
               </Button>
             )}
           </motion.div>
+          {realPay && !everythingOpen && (
+            <p className="pointer-events-auto rounded-full bg-white/90 px-3 py-1 text-[12.5px] font-medium text-ink-soft shadow-card backdrop-blur">
+              One payment opens everything · secure checkout by CREEM
+            </p>
+          )}
         </div>
+      )}
+
+      {/* Demo unlock (DEMO_UNLOCK=on): opens the results without payment and shows the "payment done" screen. */}
+      {demoReady && (
+        <button
+          type="button"
+          onClick={() => void demoOpen()}
+          title="Demo: open the results (Alt+U)"
+          aria-label="Demo: open the results"
+          className="fixed bottom-3 right-3 z-50 size-4 rounded-full bg-ink/10 transition hover:bg-ink/40"
+        />
       )}
 
       {/* The bar that appears once something is picked */}

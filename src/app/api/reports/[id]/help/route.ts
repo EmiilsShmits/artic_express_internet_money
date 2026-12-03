@@ -7,6 +7,7 @@
 import { after } from "next/server";
 import { runHelp, startHelp } from "@/lib/agents/help";
 import { allowRequest, fail, json, preflight } from "@/lib/http";
+import { enqueue, jobsRunHere } from "@/lib/queue";
 import { isValidId } from "@/lib/store";
 
 function positiveNumber(value: string | undefined, fallback: number): number {
@@ -46,8 +47,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const started = await startHelp(id, findingId, body.answers);
   if (!started.ok) return fail(started.status, started.error);
 
-  // Runs after the response is sent, so the browser can show progress at once.
-  after(() => runHelp(id, findingId));
+  if (jobsRunHere()) {
+    // Runs after the response is sent, so the browser can show progress at once.
+    after(() => runHelp(id, findingId));
+  } else {
+    // APP_ROLE=web: the worker process does the work (src/lib/queue.ts).
+    await enqueue({ kind: "help", reportId: id, findingId });
+  }
 
   return json({ ok: true }, 202);
 }

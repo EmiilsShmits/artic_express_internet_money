@@ -63,6 +63,7 @@ function toFix(finding: Finding, open: boolean): Fix {
     ...(finding.fix ? { change: finding.fix } : {}),
     ...(finding.partner ? { partner: finding.partner } : {}),
     ...(finding.help ? { helpAgent: finding.help } : {}),
+    ...(finding.kind ? { kind: finding.kind } : {}),
     free: finding.free,
     locked: !open && !finding.free,
   };

@@ -99,7 +99,8 @@ export default function ResultsPage() {
       return;
     }
     try {
-      await openResults(findings.checkupId);
+      // With a CREEM key the browser now leaves for the payment page and comes back on /pay/done.
+      if ((await openResults(findings.checkupId)) === "paying") return;
       update({ unlocked: Array.from(new Set([...session.unlocked, ...findings.cards.map((c) => c.id)])) });
       setReload((n) => n + 1);
     } catch (error) {

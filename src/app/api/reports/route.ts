@@ -1,8 +1,13 @@
-/** POST /api/reports  { url, instagram? } -> { id }. Starts research in the background. */
+/**
+ * POST /api/reports  { url, instagram?, fresh? } -> { id }. Starts research in the background.
+ * fresh: true (or an address typed with "?fresh" at the end) runs the research again instead of
+ * using the result stored for this website earlier (src/lib/cache.ts).
+ */
 import { randomUUID } from "crypto";
 import { after } from "next/server";
 import { allowRequest, fail, json, preflight } from "@/lib/http";
 import { runJob } from "@/lib/jobs";
+import { enqueue, jobsRunHere } from "@/lib/queue";
 import { saveReport, type StoredReport } from "@/lib/store";
 
 // Per network address. A whole venue can share one address, so the default is roomy.
@@ -24,9 +29,13 @@ function normalizeUrl(value: unknown): string | null {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { url?: unknown; instagram?: unknown } | null;
-  const url = normalizeUrl(body?.url);
+  const body = (await request.json().catch(() => null)) as { url?: unknown; instagram?: unknown; fresh?: unknown } | null;
+  let url = normalizeUrl(body?.url);
   if (!url) return fail(400, "Please enter a valid website address.");
+  const address = new URL(url);
+  const fresh = body?.fresh === true || address.searchParams.has("fresh");
+  address.searchParams.delete("fresh");
+  url = address.toString();
 
   const instagram =
     typeof body?.instagram === "string" && body.instagram.trim()
@@ -46,13 +55,19 @@ export async function POST(request: Request) {
     sections: [],
     unlocked: false,
     help: {},
+    ...(fresh ? { fresh: true } : {}),
     createdAt: now,
     updatedAt: now,
   };
   await saveReport(report);
 
-  // Runs after the response is sent, so the browser gets the id at once.
-  after(() => runJob(report.id));
+  if (jobsRunHere()) {
+    // One process does everything: the research runs here, after the response is sent.
+    after(() => runJob(report.id));
+  } else {
+    // APP_ROLE=web: only a ticket is written. The worker process runs the research (src/lib/queue.ts).
+    await enqueue({ kind: "research", reportId: report.id });
+  }
 
   return json({ id: report.id }, 201);
 }
