@@ -36,6 +36,11 @@ Locally, with no keys (`npm install`, `npm run dev`):
   Findings the planner leaves out (repeats, weak ones) are dropped. Local run: dublinertoolo.fi 44 s, 16 recorded, 11 kept.
   Result cache (`src/lib/cache.ts`): the same website within 24 h gets the stored result in about 3 s; each check-up is still its own report.
   A change to the report contract or the agent code makes stored results invalid by itself. `CACHE=off`, or type the address with `?fresh`.
+  Since 17:12 (commit 0719063, on the server): each finding shows its evidence as a clipping: a picture of the page (thum.io),
+  the exact words, and a link that opens the page at those words. Findings carry 2–4 steps ("I'll do it myself").
+  "Do it for me" names a helper from the Helpers list where its description covers the job: Lovable for website changes,
+  Creem for taking money online. Checked on the server with dublinertoolo.fi: 12 findings, 12 clippings, 6 with a helper, 9 with steps.
+  In that run 7 of 12 findings still offered "Write this for me": the researchers still class many findings as website wording.
   Taken from main's research code (not merged): a check in code that a profile, listing or review page names this business,
   a list of directory sites that cannot be competitors, blocked-page detection, links to the owner's customer pages,
   published dates from search, and the search result's text as evidence when a site blocks the read.
