@@ -141,8 +141,11 @@ export async function createFindings(pages: Page[], tools: AgentTools): Promise<
       // The pages are still usable if the optional model cannot synthesize them.
     }
   }
+  const fromModel = findings.length > 0;
   for (const observed of observedFindings(pages)) {
-    if (!observed.fix && findings.length) continue;
+    // The fixed patterns match a few words without their context. Once the model has read
+    // the pages, keep only the pattern finding that brings a helper with it.
+    if (fromModel && !observed.help) continue;
     const existing = findings.find(item => item.id === observed.id);
     if (!existing) findings.push(observed);
     else if (observed.help) existing.help = observed.help;
