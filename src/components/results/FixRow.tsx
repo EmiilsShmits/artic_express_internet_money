@@ -11,6 +11,17 @@ import { Button, EASE } from "@/components/ui";
 
 type Panel = "forme" | "myself" | null;
 
+/** A picture of the page, made by the screenshot service thum.io from the page's public address. */
+function pictureOf(url: string): string {
+  return `https://image.thum.io/get/width/640/crop/800/${url}`;
+}
+
+/** The page's address with the quoted words marked, so the browser scrolls to them and highlights them. */
+function quoteLink(url: string, quote: string): string {
+  const start = quote.split(/\s+/).slice(0, 8).join(" ");
+  return `${url.split("#")[0]}#:~:text=${encodeURIComponent(start).replace(/-/g, "%2D")}`;
+}
+
 /** The link that goes with a fix, named after what it opens (by the finding's kind). */
 const OPEN_LABEL: Record<string, string> = {
   listing: "Open the listing",
@@ -36,6 +47,8 @@ export function FixRow({
   const [panel, setPanel] = useState<Panel>(null);
   const [copied, setCopied] = useState(false);
   const [asked, setAsked] = useState(false);
+  /** The picture of the page could not be loaded: the clipping shows the words only. */
+  const [noPicture, setNoPicture] = useState(false);
 
   const helper = fix.doneForYou ? partners.find((p) => p.id === fix.doneForYou!.by) : undefined;
   const byUs = fix.doneForYou?.by === "us";
@@ -72,6 +85,48 @@ export function FixRow({
               <span className="font-semibold text-ink">What we saw. </span>
               {fix.saw}
             </p>
+          )}
+
+          {/* The evidence: a picture of the page and the exact words we read there. */}
+          {fix.evidence && (
+            <figure className="mt-4 flex flex-col overflow-hidden rounded-2xl border border-line bg-white sm:flex-row">
+              {!noPicture && (
+                <a
+                  href={quoteLink(fix.evidence.url, fix.evidence.quote)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block shrink-0 bg-mist sm:w-[230px]"
+                  title="Open the page"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={pictureOf(fix.evidence.url)}
+                    alt={`Picture of ${hostOf(fix.evidence.url)}`}
+                    loading="lazy"
+                    className="h-[150px] w-full object-cover object-top sm:h-full sm:min-h-[150px]"
+                    onError={() => setNoPicture(true)}
+                  />
+                </a>
+              )}
+              <div className="min-w-0 flex-1 p-4 sm:p-5">
+                <figcaption className="text-[12px] font-semibold uppercase tracking-wider text-ink-faint">
+                  {fix.evidence.fromSearch ? "From the search result for " : "Written on "}
+                  <span className="text-ink-soft">{hostOf(fix.evidence.url)}</span>
+                  {fix.evidence.date ? ` · read ${fix.evidence.date}` : ""}
+                </figcaption>
+                <blockquote className="mt-2 border-l-4 border-accent pl-3 text-[16px] leading-relaxed text-ink">
+                  “{fix.evidence.quote}”
+                </blockquote>
+                <a
+                  href={quoteLink(fix.evidence.url, fix.evidence.quote)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-accent-deep hover:underline"
+                >
+                  See it on the page <Arrow className="size-3.5" />
+                </a>
+              </div>
+            </figure>
           )}
 
           {/* A ready change, such as a rewritten line: what it says now, and what it could say. */}

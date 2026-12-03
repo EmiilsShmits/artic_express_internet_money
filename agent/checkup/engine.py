@@ -2,6 +2,8 @@
 import asyncio
 import logging
 
+import httpx
+
 from google.adk.agents.run_config import RunConfig
 from google.adk.runners import InMemoryRunner
 from google.genai import types
@@ -14,12 +16,27 @@ from .tools import SECTIONS, SOCIAL_LINK, load_page, site_links
 log = logging.getLogger("checkup")
 
 
+async def warm_picture(url: str) -> None:
+    """One request to the screenshot service the screens use (thum.io), so the picture exists before it is shown."""
+    try:
+        async with httpx.AsyncClient(timeout=25) as client:
+            await client.get(f"https://image.thum.io/get/width/640/crop/800/{url}")
+    except Exception:  # noqa: BLE001 - a missing picture only means the screen shows the words without it
+        pass
+
+
 def to_finding(finding: dict, run: Run, free: bool) -> dict:
     """One recorded finding in the report's Finding shape (src/lib/contract.ts)."""
     source_name = finding["source_title"] if finding["section"] != "website" else "Your website"
-    detail = f"{finding['why']}\n\n{source_name} says: “{finding['quote']}”"
-    if finding["on_your_side"]:
-        detail += f"\n\nOn your side today: {finding['on_your_side']}"
+    # The quote and where it stands go in `evidence`; `detail` is the plain explanation.
+    detail = finding["why"]
+    evidence = {
+        "quote": finding["quote"],
+        "url": finding["source_url"],
+        "title": source_name,
+        **({"date": finding["read_on"]} if finding["read_on"] else {}),
+        **({"fromSearch": True} if finding.get("from_search") else {}),
+    }
     sources = [{"url": finding["source_url"], "title": finding["source_title"], **({"date": finding["read_on"]} if finding["read_on"] else {})}]
     if host_of(finding["source_url"]) != host_of(run.url):
         sources.append({"url": run.url, "title": "Your website"})
@@ -32,7 +49,10 @@ def to_finding(finding: dict, run: Run, free: bool) -> dict:
     # Fixed at another site (a listing, a review page): the link to open it goes with the fix.
     if kind in ("listing", "review") and host_of(finding["source_url"]) != host_of(run.url):
         fix["url"] = finding["source_url"]
-    result = {"id": finding["id"], "title": finding["title"], "free": free, "kind": kind, "detail": detail, "sources": sources, "fix": fix}
+    result = {"id": finding["id"], "title": finding["title"], "free": free, "kind": kind, "detail": detail,
+              "evidence": evidence, "sources": sources, "fix": fix}
+    if finding.get("steps"):
+        result["steps"] = finding["steps"]
     # help: the id of the agent in src/agents that writes text for a finding ("Write this for me").
     # Only where writing is the fix: wording for the website, or a post.
     if kind in ("website_text", "social_post"):
@@ -117,6 +137,10 @@ async def execute(run: Run) -> None:
             raise RuntimeError("The research did not produce any findings.")
         run.result = result
         run.status = "done"
+        # Ask the screenshot service for a picture of each source page now, so it is ready when the owner opens the plan.
+        pages = {finding["evidence"]["url"] for section in result["sections"] for finding in section["findings"]}
+        for page_url in list(pages)[:16]:
+            asyncio.create_task(warm_picture(page_url))
         log.info("[run %s] done in %.0fs: %d findings, %d web calls, %d model calls, planned=%s, steps ended at %s", run.id, run.seconds(),
                  len(run.findings), sum(run.web_calls.values()), run.model_calls, bool(run.plan), run.marks)
         run.emit({"type": "done", "result": result, "stats": {

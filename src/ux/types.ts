@@ -123,6 +123,8 @@ export interface Fix {
   partner?: { name: string; url: string; offer?: string };
   /** Real research: id of the helper that can do this for the owner (see `Findings.agents`). */
   helpAgent?: string;
+  /** Real research: the words the finding rests on, and the page they stand on. */
+  evidence?: { quote: string; url: string; title?: string; date?: string; fromSearch?: boolean };
   /** Real research: what kind of thing this is (website_text, listing, review, social_post, setup, decision, insight). */
   kind?: string;
   /** Shown in full before the results are opened. */

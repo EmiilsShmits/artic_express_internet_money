@@ -207,6 +207,7 @@ def record_finding(
     tool_context: ToolContext,
     suggested_text: str = "",
     on_your_side: str = "",
+    steps: list[str] | None = None,
 ) -> dict:
     """Records one finding for the owner. It is refused unless the quote is on the page at source_url.
 
@@ -222,9 +223,12 @@ def record_finding(
             disagree and the owner must say which is right), insight (worth knowing, no single fix).
             Choose what the finding really is. Do not turn everything into website wording.
         action: The next step, as a short instruction of at most 8 words. For an insight: what to keep in mind.
-        suggested_text: Optional. Only when the fix is wording: text the owner can paste, with blanks like
-            [your price] for facts you do not know. Leave empty for every other kind.
+        suggested_text: Optional. Only when the fix is wording: text for the website, a post, or a reply to a
+            review that the owner can paste, with blanks like [your price] for facts you do not know.
+            Leave empty for every other kind.
         on_your_side: Optional. What the owner's own website or profile says about this today.
+        steps: Two to four short steps the owner follows to get this done, each under 14 words and specific to
+            this finding (name the site, the page, the setting). Leave empty only for an insight.
     """
     run, who = run_of(tool_context), tool_context.agent_name
     if who not in SECTIONS:
@@ -261,6 +265,8 @@ def record_finding(
         "action": action.strip()[:90],
         "suggested_text": suggested_text.strip()[:900],
         "on_your_side": on_your_side.strip()[:400],
+        "steps": [str(step).strip()[:140] for step in (steps or []) if str(step).strip()][:4],
+        "from_search": page.snippet,
     }
     run.findings.append(finding)
     finding["id"] = f"{who}.f{len(mine) + 1}"

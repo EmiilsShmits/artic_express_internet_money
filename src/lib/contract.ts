@@ -52,6 +52,19 @@ export const FindingSchema = z.object({
   // Everything below is removed by the server while the report is locked and the finding is not free.
   detail: z.string().optional(),
   sources: z.array(SourceSchema).optional(),
+  /** The words this finding rests on, copied from the page at `url`. The screens show them as a clipping with a picture of the page. */
+  evidence: z
+    .object({
+      quote: z.string(),
+      url: httpUrl,
+      title: z.string().optional(),
+      date: z.string().optional(),
+      /** true = the words come from a search result for that page, because the page itself blocks reading. */
+      fromSearch: z.boolean().optional(),
+    })
+    .optional(),
+  /** Two to four short steps the owner follows to get it done. */
+  steps: z.array(z.string()).optional(),
   fix: FixSchema.optional(),
   partner: PartnerSchema.optional(),
 });

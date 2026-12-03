@@ -7,7 +7,8 @@
  */
 import type { Finding, Report, Section } from "@/lib/contract";
 import { groupForCard, topicFor } from "./topics";
-import type { Findings, Fix, IconName, ResearchProgress, ResultCard, Tint } from "./types";
+import { SAMPLE_PARTNERS } from "./sample-data";
+import type { DoItYourself, DoneForYou, Findings, Fix, IconName, ResearchProgress, ResultCard, Tint } from "./types";
 
 /** A problem with a real check-up, in words the owner can read. */
 export class LiveError extends Error {
@@ -50,8 +51,45 @@ export function hostOf(url: string): string {
   }
 }
 
+/**
+ * Which helper from the Helpers page fits a finding. Only where the helper's own description covers the job:
+ * website changes (Lovable) and taking money online (Creem). Everything else gets steps, not a helper.
+ */
+function helperFor(finding: Finding): DoneForYou | undefined {
+  const words = `${finding.title} ${finding.fix?.label ?? ""}`.toLowerCase();
+  const by =
+    finding.kind === "setup" && /gift|deposit|pay online|payment|ticket|membership|voucher|prepa/.test(words)
+      ? "creem"
+      : finding.kind === "website_text" || finding.kind === "setup"
+        ? "lovable"
+        : undefined;
+  const helper = by && SAMPLE_PARTNERS.find((partner) => partner.id === by);
+  return helper ? { by: helper.id, line: helper.does } : undefined;
+}
+
+/** What the owner needs to do it themselves, by the finding's kind. */
+const TOOL_FOR: Record<string, string> = {
+  website_text: "your website editor",
+  listing: "the listing site",
+  review: "the review site, signed in as the owner",
+  social_post: "your social media app",
+  setup: "about an hour",
+  decision: "a decision from you",
+};
+
+function diyFor(finding: Finding): DoItYourself | undefined {
+  if (!finding.steps?.length) return undefined;
+  return {
+    tool: TOOL_FOR[finding.kind ?? ""] ?? "a few minutes",
+    steps: finding.steps,
+    ...(finding.fix?.after ? { prompt: finding.fix.after } : {}),
+  };
+}
+
 function toFix(finding: Finding, open: boolean): Fix {
   const first = finding.sources?.[0];
+  const doneForYou = helperFor(finding);
+  const diy = diyFor(finding);
   return {
     id: finding.id,
     title: finding.title,
@@ -64,6 +102,9 @@ function toFix(finding: Finding, open: boolean): Fix {
     ...(finding.partner ? { partner: finding.partner } : {}),
     ...(finding.help ? { helpAgent: finding.help } : {}),
     ...(finding.kind ? { kind: finding.kind } : {}),
+    ...(finding.evidence ? { evidence: finding.evidence } : {}),
+    ...(doneForYou ? { doneForYou } : {}),
+    ...(diy ? { diy } : {}),
     free: finding.free,
     locked: !open && !finding.free,
   };
