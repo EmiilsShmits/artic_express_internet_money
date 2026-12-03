@@ -8,7 +8,29 @@ NS27 Arctic Express hackathon (3–6 Dec 2026), main track: CREEM × Keenable.
 _Still being shaped. Pipeline and plug-in points: [docs/SPEC.md](docs/SPEC.md). Where the discussion stands: [docs/CONTEXT.md](docs/CONTEXT.md)._
 
 ## Run it
-_TBD._
+```bash
+npm install
+```
+```bash
+npm run dev
+```
+Open http://localhost:3000. It runs with no keys: the agents are stubs, payment is a local test page,
+and Keenable uses its keyless endpoints. Copy `.env.example` to `.env` to switch on the real services.
+`/api/health` shows what is connected.
+
+Needs one always-on Node server with a writable disk (reports are files in `.data/`). Not Vercel or other serverless hosts.
+On a host, set `DATA_DIR` to a disk that survives deploys, or every deploy erases the reports and their paid state.
+
+## Where to plug in
+| You are | Your files | You get |
+|---|---|---|
+| Research, or adding a card | `src/agents/<id>/` (copy `_template/`, see `src/agents/README.md`) | `search`, `fetch`, `llm`, `llmJson`, `progress`, your `knowledge.md` and `skills/`, a provider connection |
+| UX | `src/screens/` (one file per screen) | The report as props, plus `onStart` / `onUnlock` / `onHelp` callbacks |
+| Pipeline | everything else under `src/` | — |
+
+One agent = one folder = one card. It can research, ask the owner extra questions, and hand over to a provider such as Lovable.
+
+The shared data shape is `src/lib/contract.ts`. Details: [docs/SPEC.md](docs/SPEC.md).
 
 ## Repo map
 | Path | What |

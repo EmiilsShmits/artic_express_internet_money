@@ -1,0 +1,62 @@
+/** POST /api/reports  { url, instagram? } -> { id }. Starts research in the background. */
+import { randomUUID } from "crypto";
+import { after } from "next/server";
+import { allowRequest, fail, json, preflight } from "@/lib/http";
+import { runJob } from "@/lib/jobs";
+import { saveReport, type StoredReport } from "@/lib/store";
+
+// Per network address. A whole venue can share one address, so the default is roomy.
+const reportsPerHour = Number(process.env.REPORTS_PER_HOUR);
+const REPORTS_PER_HOUR = Number.isFinite(reportsPerHour) && reportsPerHour > 0 ? reportsPerHour : 200;
+
+function normalizeUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 500) return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (!url.hostname.includes(".")) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => null)) as { url?: unknown; instagram?: unknown } | null;
+  const url = normalizeUrl(body?.url);
+  if (!url) return fail(400, "Please enter a valid website address.");
+
+  const instagram =
+    typeof body?.instagram === "string" && body.instagram.trim()
+      ? body.instagram.trim().replace(/^@/, "").slice(0, 100)
+      : undefined;
+
+  if (!allowRequest(request, REPORTS_PER_HOUR, 60 * 60_000, "reports")) {
+    return fail(429, "Too many reports started from this address. Try again later.");
+  }
+
+  const now = new Date().toISOString();
+  const report: StoredReport = {
+    id: randomUUID().replaceAll("-", ""), // long and random: the link is the only access control
+    status: "queued",
+    progress: [],
+    input: { url, ...(instagram ? { instagram } : {}) },
+    sections: [],
+    unlocked: false,
+    help: {},
+    createdAt: now,
+    updatedAt: now,
+  };
+  await saveReport(report);
+
+  // Runs after the response is sent, so the browser gets the id at once.
+  after(() => runJob(report.id));
+
+  return json({ id: report.id }, 201);
+}
+
+export function OPTIONS() {
+  return preflight();
+}

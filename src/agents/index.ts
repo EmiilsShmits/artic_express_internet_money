@@ -1,0 +1,12 @@
+/**
+ * THE AGENT LIST. One line per agent. The order here is the order of the cards.
+ *
+ * To add an agent: copy src/agents/_template/ to src/agents/<your-id>/, fill it in,
+ * then import it here and add it to the list. Nothing else needs to change.
+ * How-to: src/agents/README.md
+ */
+import type { CardAgent } from "@/lib/agents/types";
+import newWebsite from "./new-website/agent";
+import websiteCheck from "./website-check/agent";
+
+export const agents: CardAgent[] = [websiteCheck, newWebsite];

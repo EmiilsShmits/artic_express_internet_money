@@ -10,3 +10,13 @@ build/
 *.key
 *.pem
 .DS_Store
+
+# next.js
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# local report store
+/.data/

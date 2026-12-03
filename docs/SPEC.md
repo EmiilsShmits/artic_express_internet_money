@@ -1,7 +1,7 @@
 # SPEC
 Track: main track (CREEM × Keenable).
 Team: Emīls, Marcus, Wael, Olaf. Working name: TBD.
-Last update: 3 Dec, 12:00.
+Last update: 3 Dec, 13:45.
 
 ## How to read this file
 Each section has a status.
@@ -29,77 +29,119 @@ Details: [CONTEXT.md](CONTEXT.md).
 | Research brain | _name to fill in_ | The logic that turns a business URL into findings |
 
 ## The pipeline — DRAFT (owner: Emīls)
-The pipeline does not know what the findings are about. It moves a report through five stages.
-Whatever the team decides to offer fits as content inside the report.
+The pipeline does not know what the cards are about. It moves a report through its stages
+and runs the agents. Whatever the team decides to offer fits as an agent.
 
 ```mermaid
-flowchart LR
-  A[1 Intake<br/>url, instagram] --> B[2 Research<br/>PLUG: research brain]
-  B --> C[3 Store<br/>report by id]
-  C --> D[4 Screens<br/>PLUG: UX]
-  D --> E[5 Payment<br/>CREEM]
-  E -->|unlock| C
-  B -.uses.-> K[Keenable client]
-  B -.uses.-> M[Model client]
+flowchart TD
+  O[Business owner] --> S[Screens<br/>PLUG: UX]
+  S --> API[API routes]
+  API --> J[Job runner]
+  J --> ST[(Report store)]
+  J --> R[Research parts of all agents<br/>PLUG: one folder per agent, run in parallel]
+  API --> H[Help part of one agent<br/>PLUG: same folder]
+  R --> T[Toolbox: search, fetch, model]
+  H --> T
+  H --> P[Provider connection<br/>e.g. Lovable]
+  T --> K[Keenable]
+  T --> M[Model]
+  API --> PAY[Payments] --> C[CREEM]
 ```
 
+One customer, in order: paste website → all agents research in parallel → teaser (locked) → pay →
+full cards → press an agent's help button on a finding → answer its questions → the agent works →
+result and provider link on the card.
+
 ## How to plug in — DRAFT
-### Research brain
-- **You write:** one function. Input `{ url, instagram? }`. Output: a list of `sections` in the report shape below.
-- **You get from the pipeline:** `search(query)`, `fetch(url)` (both Keenable), `llm(prompt)`, and `progress(label)` to update the waiting screen.
-  No keys, no hosting, no HTTP to think about.
-- **You don't touch:** storage, payment, screens.
-- Language and folder: OPEN, tell Emīls what you prefer.
+### Agents (research brain, and anyone adding a card)
+- **Your folder:** `src/agents/<id>/`. One agent = one folder = one card. How-to and template: `src/agents/README.md`.
+- **An agent can have:** a research part (its card), a help part (acts on one finding after payment),
+  extra questions for the owner, `knowledge.md` (domain knowledge), `skills/*.md` (task instructions), a provider.
+- **You get from the pipeline:** `search`, `fetch` (both Keenable), `llm`, `llmJson`, `progress`, your knowledge and skills,
+  and the provider connection. No keys, no hosting, no HTTP to think about.
+- **Checked for you:** every agent's output is validated. A failing or slow agent loses its own card only.
+- **Demo safety net:** a file `fixtures/prepared/<hostname>.json` is replayed for that website instead of live research.
+- **You don't touch:** storage, payment, screens, `src/lib/`.
+- The two agents in the repo (`website-check`, `new-website`) are stubs that show the shape. Their content is placeholder.
 
 ### UX
-- **You build:** the screens.
-- **You get from the pipeline:** the API below and [`fixtures/example-report.json`](../fixtures/example-report.json), so screens can be built before research or payment work.
-- **You don't touch:** research, storage, payment logic. The Unlock button only calls `POST /api/checkout` and follows the returned link.
-- Where the screens are built (in this repo, or in Lovable calling the API): OPEN, tell Emīls.
+- **Your files:** `src/screens/`, one file per screen: `StartScreen`, `ResearchScreen`, `TeaserScreen`, `ResultsScreen`, `HelpPanel` (an agent's questions, progress and result on a card), `StatusScreens`, `PartnersPage`. Each ships as a plain placeholder.
+- **You build:** the inside of each file. Keep the props; change everything else.
+- **You get from the pipeline:** the report as props and three callbacks, `onStart`, `onUnlock` and `onHelp`. Which screen shows is decided for you from the report's state.
+- **You don't touch:** `src/app/`, `src/lib/`. No API calls, polling or payment code in the screens.
+- Addresses: `/` start, `/r/<id>` research + teaser + results (same link, refresh-safe), `/partners`.
+- If the screens are built outside this repo (for example in Lovable), they call the API below instead; tell Emīls so he can allow that site.
 
 ### Connections (Emīls)
 | Connection | Used for | State |
 |---|---|---|
-| Keenable search + fetch | Research | Worked in a keyless test. Not in this repo yet |
+| Keenable search + fetch | Agents | In the repo. Worked keyless |
 | Keenable Time Machine / SELECT | Optional, if research wants history or tables | Needs a key |
 | CREEM checkout | Payment | Checkout creation worked in test mode. Paying it and the webhook are untested |
 | CREEM subscription / credits | Optional, if the team wants a recurring plan | Credits worked in test mode. Recurring product untested |
-| Model API (Claude) | Research | Not in this repo yet |
+| Model API (Claude) | Agents | In the repo. Not yet run with a real key |
+| Lovable (provider) | Help part of an agent | Link handover (Build with URL), no key. Format checked in Lovable's docs on 3 Dec. Their REST API: not used |
 | Hosting | Getting it online | OPEN |
 
 Test details: [reference/](reference/).
 
-## Report contract — DRAFT v0
-The one thing all three areas share. Change it only through Emīls.
+## Report contract — DRAFT v1
+The one thing all areas share. Change it only through Emīls. The code version in `src/lib/contract.ts` is the source of truth.
 
 ```ts
 type Report = {
   id: string
   status: "queued" | "running" | "done" | "failed"
-  progress: { label: string; done: boolean }[]   // lines on the waiting screen
+  progress: { label: string; done: boolean }[]   // waiting screen, one line per agent
   input: { url: string; instagram?: string }
   business?: { name: string; summary: string }
-  sections: Section[]                            // the cards; any number, any topic
+  sections: Section[]                            // the cards, one per agent
   unlocked: boolean                              // true after payment
+  agents: Record<string, AgentInfo>              // agents that offer help in this report
+  help: Record<string, HelpRun>                  // help requests by finding id; empty while locked
+  error?: string                                 // set when status is "failed"
   createdAt: string                              // ISO time
 }
 
 type Section = {
-  id: string            // "website", "competitors", ... chosen by research
+  id: string            // the agent's id
   title: string
   summary: string       // teaser line, always visible, e.g. "5 improvements found"
   findings: Finding[]
+  agent?: string        // set by the pipeline
 }
 
 type Finding = {
-  id: string
+  id: string            // "<agent id>.<id the agent chose>"
   title: string         // always visible
   free: boolean         // true = fully visible before payment
+  help?: string         // id of the agent that can help with it; always visible
   // Everything below is removed by the server while the report is locked and the finding is not free.
   detail?: string
   sources?: { url: string; title?: string; date?: string }[]
   fix?: { label: string; before?: string; after?: string; url?: string }
   partner?: { name: string; url: string; offer?: string }
+}
+
+type AgentInfo = {
+  id: string; title: string
+  label: string                                  // help button text
+  description?: string
+  provider?: { id: string; name: string }
+  questions: { id: string; label: string; type: "text" | "longtext" | "choice";
+               options?: string[]; required: boolean; placeholder?: string }[]
+}
+
+type HelpRun = {
+  agent: string
+  status: "running" | "done" | "failed"
+  progress: { label: string; done: boolean }[]
+  answers: Record<string, string>
+  result?: { summary: string
+             blocks: { title: string; text: string }[]
+             actions: { kind: "link"; label: string; url: string; provider?: string; note?: string }[] }
+  error?: string
+  startedAt: string; updatedAt: string
 }
 ```
 
@@ -107,16 +149,21 @@ type Finding = {
 | Method | Path | Body → result |
 |---|---|---|
 | POST | `/api/reports` | `{ url, instagram? }` → `{ id }`. Starts research |
-| GET | `/api/reports/:id` | → `Report`. Poll while `status` is `queued` or `running` |
-| POST | `/api/checkout` | `{ reportId, plan }` → `{ checkoutUrl }`. Plans: OPEN |
+| GET | `/api/reports/:id` | → `Report`. Poll while `status` is `queued` or `running`. `?confirm=1` after returning from payment |
+| POST | `/api/reports/:id/help` | `{ findingId, answers }` → `{ ok }`. Starts that finding's agent. Needs an unlocked report. Poll the report while the run is `running` |
+| POST | `/api/checkout` | `{ reportId, plan? }` → `{ checkoutUrl }`. One plan today: `unlock`. Others: OPEN |
 | POST | `/api/creem/webhook` | Called by CREEM. Marks the report unlocked |
+| POST | `/api/dev/pay` | Stub payment. Only works while no CREEM key is set |
+| GET | `/api/health` | What is connected, which agents and providers exist, and problems found in them |
 
 ## Demo story — OPEN
 Current thinking, following the notebook flow: paste the demo business URL → waiting screen → teaser with one free finding →
 pay in a CREEM test checkout → full results. To be agreed with the UX owner.
 
 ## Open pipeline questions — OPEN (Emīls)
-- Stack and hosting. Research may run for minutes, which rules out plain short-lived serverless functions without a job runner.
-- Where reports are stored.
+- Hosting. The skeleton is one Next.js server that must stay running, with a writable disk that survives deploys (reports are files; set `DATA_DIR`). Not serverless. Which host: OPEN.
 - Whether the screens live in this repo or in Lovable.
-- Which language the research brain is written in.
+- Help after payment: included in the unlock (how it works now), or paid per agent run through CREEM. OPEN, team decision.
+- Help asks its questions in one form. A back-and-forth conversation with an agent is not built.
+- Providers: Lovable by link only. Acting inside a provider with a key (their API) is not built.
+- Not yet tested with real services: a paid CREEM checkout, CREEM webhook delivery, the model call.

@@ -1,40 +1,158 @@
 {
-  "_note": "Placeholder data that shows the report shape from docs/SPEC.md (contract DRAFT v0). The content is made up and says nothing about what the product will offer.",
+  "_note": "Placeholder data that shows the report shape (contract DRAFT v1, src/lib/contract.ts): an unlocked report with one finished help run. Taken from the stub agents; the content is made up and says nothing about what the product will offer.",
   "id": "example",
   "status": "done",
   "progress": [
-    { "label": "Reading your website", "done": true },
-    { "label": "Looking around your area", "done": true },
-    { "label": "Writing your results", "done": true }
+    {
+      "label": "Comparing it with what works for businesses like yours",
+      "done": true
+    },
+    {
+      "label": "Checking whether a rebuilt website would help",
+      "done": true
+    }
   ],
-  "input": { "url": "https://example.com", "instagram": "example" },
-  "business": { "name": "Example Business", "summary": "Placeholder summary of the business." },
+  "input": {
+    "url": "https://test-cafe.lv/"
+  },
+  "business": {
+    "name": "test-cafe.lv",
+    "summary": "Placeholder summary (stub agent)."
+  },
   "sections": [
     {
-      "id": "section-a",
-      "title": "Section A",
+      "id": "website-check",
+      "title": "Your website",
       "summary": "2 things found",
       "findings": [
         {
-          "id": "a1",
+          "id": "website-check.free-example",
           "title": "Example finding shown for free",
           "free": true,
           "detail": "Placeholder explanation of the finding.",
-          "sources": [{ "url": "https://example.com/page", "title": "Example source", "date": "2026-12-03" }],
-          "fix": { "label": "Suggested text", "before": "Old text", "after": "New text" }
+          "sources": [
+            {
+              "url": "https://test-cafe.lv/",
+              "title": "Your website",
+              "date": "2026-12-03"
+            }
+          ],
+          "fix": {
+            "label": "Suggested text",
+            "before": "Old text",
+            "after": "New text"
+          }
         },
-        { "id": "a2", "title": "Example locked finding", "free": false }
-      ]
+        {
+          "id": "website-check.locked-example",
+          "title": "Example locked finding",
+          "free": false,
+          "detail": "Placeholder paid explanation. Only sent to the browser after payment."
+        }
+      ],
+      "agent": "website-check"
     },
     {
-      "id": "section-b",
-      "title": "Section B",
+      "id": "new-website",
+      "title": "A new website",
       "summary": "1 idea found",
       "findings": [
-        { "id": "b1", "title": "Example locked finding with a partner", "free": false }
-      ]
+        {
+          "id": "new-website.rebuild",
+          "title": "Example idea: rebuild your website in an afternoon",
+          "free": false,
+          "help": "new-website",
+          "detail": "Placeholder paid explanation of why a rebuild would help (stub agent).",
+          "partner": {
+            "name": "Lovable",
+            "url": "https://lovable.dev",
+            "offer": "Builds a website from a written brief"
+          }
+        }
+      ],
+      "agent": "new-website"
     }
   ],
-  "unlocked": false,
-  "createdAt": "2026-12-03T12:00:00+02:00"
+  "unlocked": true,
+  "agents": {
+    "new-website": {
+      "id": "new-website",
+      "title": "A new website",
+      "label": "Build this for me",
+      "description": "Answer three questions. The agent writes a complete website brief and opens it in Lovable for you.",
+      "provider": {
+        "id": "lovable",
+        "name": "Lovable"
+      },
+      "questions": [
+        {
+          "id": "goal",
+          "label": "What should a visitor do on the new website?",
+          "type": "choice",
+          "options": [
+            "Book or reserve",
+            "Call or write to us",
+            "Buy online",
+            "Find us and visit"
+          ],
+          "required": true
+        },
+        {
+          "id": "style",
+          "label": "How should it feel?",
+          "type": "text",
+          "required": false,
+          "placeholder": "For example: warm and simple, dark and elegant, playful"
+        },
+        {
+          "id": "must-have",
+          "label": "Anything the website must include?",
+          "type": "longtext",
+          "required": false,
+          "placeholder": "Menu, price list, opening hours, photos, languages…"
+        }
+      ]
+    }
+  },
+  "help": {
+    "new-website.rebuild": {
+      "agent": "new-website",
+      "status": "done",
+      "progress": [
+        {
+          "label": "Writing the brief for your new website",
+          "done": true
+        },
+        {
+          "label": "Preparing your Lovable link",
+          "done": true
+        }
+      ],
+      "answers": {
+        "goal": "Buy online",
+        "style": "warm and simple"
+      },
+      "startedAt": "2026-12-03T11:39:23.814Z",
+      "updatedAt": "2026-12-03T11:39:25.324Z",
+      "result": {
+        "summary": "Your website brief is ready. Open it in Lovable to build the site.",
+        "blocks": [
+          {
+            "title": "The brief",
+            "text": "Build a website for a local business.\n\nBusiness: test-cafe.lv\nAbout: Placeholder summary (stub agent).\nCurrent website: https://test-cafe.lv/\nWhy a rebuild: Placeholder paid explanation of why a rebuild would help (stub agent).\nMain goal for visitors: Buy online\nStyle: warm and simple\nMust include: not given\n\nKeep it to one page, fast on phones, with the main goal as the first button."
+          }
+        ],
+        "actions": [
+          {
+            "kind": "link",
+            "label": "Open in Lovable",
+            "url": "https://lovable.dev/#prompt=New%20website%20for%20test-cafe.lv%0A%0ABuild%20a%20website%20for%20a%20local%20business.%0A%0ABusiness%3A%20test-cafe.lv%0AAbout%3A%20Placeholder%20summary%20(stub%20agent).%0ACurrent%20website%3A%20https%3A%2F%2Ftest-cafe.lv%2F%0AWhy%20a%20rebuild%3A%20Placeholder%20paid%20explanation%20of%20why%20a%20rebuild%20would%20help%20(stub%20agent).%0AMain%20goal%20for%20visitors%3A%20Buy%20online%0AStyle%3A%20warm%20and%20simple%0AMust%20include%3A%20not%20given%0A%0AKeep%20it%20to%20one%20page%2C%20fast%20on%20phones%2C%20with%20the%20main%20goal%20as%20the%20first%20button.&html=https%3A%2F%2Ftest-cafe.lv%2F",
+            "provider": "lovable",
+            "note": "Opens Lovable with your brief already filled in. Press send there; Lovable will ask you to sign up or log in."
+          }
+        ]
+      }
+    }
+  },
+  "createdAt": "2026-12-03T11:38:55.056Z"
 }

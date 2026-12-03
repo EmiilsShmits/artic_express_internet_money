@@ -1,13 +1,30 @@
 # STATUS — update after each milestone
-Last update:
-Demo URL:
+Last update: 3 Dec, 14:00
+Demo URL: not deployed yet (hosting is OPEN, see SPEC.md)
 
 ## Works end to end
+Locally, with no keys (`npm install`, `npm run dev`):
+- Paste website → cards researched in parallel → teaser with locked findings → test payment → full cards.
+- Help button on a finding → the agent's questions → agent runs → result and a Lovable link on the card.
+- Adding or removing a card: one folder in `src/agents/` plus one line in `src/agents/index.ts`.
+- A failing or slow card is left out; the other cards still show.
+- Prepared-result replay for a demo website (`fixtures/prepared/`).
 
 ## Mocked
+- The two cards (`website-check`, `new-website`) are placeholder stubs. No real research content yet.
+- Payment runs on a local test page while no CREEM key is set.
+- All screens are plain placeholders for the UX owner to replace.
 
 ## Broken / missing
+- Not yet run with real services: the model call, a paid CREEM checkout, CREEM webhook delivery.
+- No host yet. It needs one always-on Node server with a disk that survives deploys. Not Vercel or other serverless hosts.
+- No size cap on request bodies of the POST routes.
 
 ## Partner tech actually used
+- Keenable: search and page fetch in the agents' toolbox. Fetch ran live without a key.
+- CREEM: checkout creation, status check on return and webhook signature check are in the code. Checkout creation ran in test mode earlier; the rest is untested.
+- Lovable: hand-over by a "Build with URL" link. Opened once: the brief and the reference page arrive filled in.
+- Claude (Anthropic API): in the toolbox (`llm`, `llmJson`). Not yet run with a real key.
 
 ## Changes vs SPEC
+None. SPEC.md was updated in the same commit (pipeline, agents, contract v1, API).
