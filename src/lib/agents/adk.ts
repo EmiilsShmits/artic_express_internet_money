@@ -56,12 +56,23 @@ export async function runAdkResearch(
 ): Promise<ResearchResult> {
   const lines = new Set<string>();
   try {
-    const started = await fetch(`${AGENT_SERVICE_URL}/v1/runs`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: reportId, url: input.url, ...(input.instagram ? { instagram: input.instagram } : {}) }),
-      signal: AbortSignal.timeout(START_TIMEOUT_MS),
-    });
+    const start = () =>
+      fetch(`${AGENT_SERVICE_URL}/v1/runs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: reportId, url: input.url, ...(input.instagram ? { instagram: input.instagram } : {}) }),
+        signal: AbortSignal.timeout(START_TIMEOUT_MS),
+      });
+    // Right after a restart the agent process needs a few seconds before it answers: wait for it, up to 20 seconds.
+    let started: Response | undefined;
+    for (let attempt = 0; !started; attempt += 1) {
+      try {
+        started = await start();
+      } catch (error) {
+        if (attempt >= 9) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
     if (!started.ok) throw new Error(`the agent service answered ${started.status}`);
 
     const stream = await fetch(`${AGENT_SERVICE_URL}/v1/runs/${encodeURIComponent(reportId)}/events`, {
