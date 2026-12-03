@@ -53,9 +53,10 @@ def to_finding(finding: dict, run: Run, free: bool) -> dict:
               "evidence": evidence, "sources": sources, "fix": fix}
     if finding.get("steps"):
         result["steps"] = finding["steps"]
-    # help: the id of the agent in src/agents that writes text for a finding ("Write this for me").
-    # Only where writing is the fix: wording for the website, or a post.
-    if kind in ("website_text", "social_post"):
+    # help: the id of the agent in src/agents that helps with a finding.
+    # A post gets the writer ("Write this for me"). Every other finding is left without one here, and the
+    # pipeline gives it the general fix helper ("Help me fix this": steps, a builder brief, a message to hand over).
+    if kind == "social_post":
         result["help"] = "competitors"
     return result
 

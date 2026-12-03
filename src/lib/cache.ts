@@ -6,8 +6,8 @@
  *   <DATA_DIR>/cache/<key>.json   { stamp, savedAt, result }
  * Every check-up is still its own report: payment and unlocking are never shared.
  *
- * Format changes: `stamp` is made of FORMAT_VERSION, the research engine, and the content of the
- * report contract and the agent team's code. When any of these change, the stamp changes, old files
+ * Format changes: `stamp` is made of FORMAT_VERSION, the research engine, the content of the
+ * report contract and the agent team's code, and the id of the build that is running. When any of these change, the stamp changes, old files
  * no longer match, research runs live and the file is overwritten. A stored result that no longer
  * passes the report contract is ignored the same way. Nothing has to be deleted by hand.
  *
@@ -39,7 +39,8 @@ function formatStamp(): Promise<string> {
   stamp ??= (async () => {
     const hash = createHash("sha256").update(`v${FORMAT_VERSION}|${process.env.RESEARCH_ENGINE ?? "built-in"}`);
     const root = process.cwd();
-    const files = [path.join(root, "src", "lib", "contract.ts")];
+    // .next/BUILD_ID is new with every build, so every deploy starts with fresh results.
+    const files = [path.join(root, "src", "lib", "contract.ts"), path.join(root, ".next", "BUILD_ID")];
     try {
       const team = path.join(root, "agent", "checkup");
       for (const name of (await fs.readdir(team)).filter((file) => file.endsWith(".py")).sort()) files.push(path.join(team, name));
