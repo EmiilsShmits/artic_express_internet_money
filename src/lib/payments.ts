@@ -38,6 +38,15 @@ export function freeTrial(): boolean {
   return process.env.FREE_TRIAL === "on";
 }
 
+/**
+ * True while DEMO_UNLOCK=on: the found screen shows a small button (bottom right, or Alt+U) that opens a
+ * report without payment (POST /api/demo/unlock). For showing the flow on stage: the CREEM payment page
+ * is shown as usual, and the presenter opens the results with the button instead of typing a card.
+ */
+export function demoUnlock(): boolean {
+  return process.env.DEMO_UNLOCK === "on";
+}
+
 /** With FREE_TRIAL=on, opens the report without payment. Otherwise returns it unchanged. */
 export async function openIfFreeTrial(report: StoredReport): Promise<StoredReport> {
   if (!freeTrial() || report.unlocked) return report;

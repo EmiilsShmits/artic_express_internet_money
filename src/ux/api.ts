@@ -202,6 +202,26 @@ export async function paymentIsReal(): Promise<boolean> {
   }
 }
 
+/** True when the server offers the demo unlock (DEMO_UNLOCK=on). Read from /api/health. */
+export async function demoUnlockOffered(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    return response.ok && Boolean(((await response.json()) as { demoUnlock?: boolean }).demoUnlock);
+  } catch {
+    return false;
+  }
+}
+
+/** Opens a check-up without payment through the server's demo unlock. Used after showing the CREEM payment page. */
+export async function demoUnlock(checkupId: string): Promise<void> {
+  const response = await fetch("/api/demo/unlock", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reportId: checkupId }),
+  });
+  if (!response.ok) throw new Error(await readError(response));
+}
+
 /**
  * Opens every result of a check-up. The server decides how:
  * - no CREEM key: the pipeline's test unlock opens them at once ("open");

@@ -7,7 +7,7 @@ import { agentProblems } from "@/lib/agents/help";
 import { listSkills, loadKnowledge } from "@/lib/agents/load";
 import { allAgents } from "@/lib/agents/registry";
 import { json } from "@/lib/http";
-import { freeTrial, paymentMode } from "@/lib/payments";
+import { demoUnlock, freeTrial, paymentMode } from "@/lib/payments";
 import { providers } from "@/lib/providers";
 import { appRole, queueStatus } from "@/lib/queue";
 
@@ -53,6 +53,8 @@ export async function GET() {
     payment: paymentMode(),
     // FREE_TRIAL=on: reports open without payment (debugging). The payment mode above stays as it is.
     freeTrial: freeTrial(),
+    // DEMO_UNLOCK=on: the found screen has a small button that opens a report without payment (for demos).
+    demoUnlock: demoUnlock(),
     creemProductSet: Boolean(process.env.CREEM_PRODUCT_UNLOCK),
     creemWebhookSecretSet: Boolean(process.env.CREEM_WEBHOOK_SECRET),
     keenable: process.env.KEENABLE_API_KEY ? "key" : "keyless",
