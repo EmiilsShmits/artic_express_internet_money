@@ -41,6 +41,11 @@ Locally, with no keys (`npm install`, `npm run dev`):
   "Do it for me" names a helper from the Helpers list where its description covers the job: Lovable for website changes,
   Creem for taking money online. Checked on the server with dublinertoolo.fi: 12 findings, 12 clippings, 6 with a helper, 9 with steps.
   In that run 7 of 12 findings still offered "Write this for me": the researchers still class many findings as website wording.
+  Since 17:19 the server runs the merge with `integrate/helpers-and-agent-team` (commit 2b9e0d6). Checked through the screens with
+  dublinertoolo.fi: 33 s, 9 findings, each with evidence and "Help me fix this"; none with only "Write this for me".
+  "Help me fix this" run once on a website finding (WordPress, outside agency): three options came back in about 20 s,
+  with the Lovable link and the WhatsApp, Gmail and calendar buttons. The links themselves were not opened.
+  The image before the merge is kept on the server as `checkup:prev`.
   Taken from main's research code (not merged): a check in code that a profile, listing or review page names this business,
   a list of directory sites that cannot be competitors, blocked-page detection, links to the owner's customer pages,
   published dates from search, and the search result's text as evidence when a site blocks the read.
