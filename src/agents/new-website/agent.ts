@@ -1,13 +1,4 @@
-/**
- * EXAMPLE AGENT (stub): research + help + a service provider (Lovable). Owner: research.
- * Shows every part an agent can have:
- *   research   puts a finding on the card and points it at this agent's help
- *   questions  what the agent still needs from the owner
- *   knowledge  knowledge.md, the agent's domain knowledge
- *   skills     skills/site-brief.md, instructions for the one task this agent does
- *   provider   "lovable": hands the owner over with a ready-made link
- * The content is a placeholder. The flow is real and works without any keys.
- */
+/** Offers a website brief when a finding calls for a new website. */
 import type { CardAgent } from "@/lib/agents/types";
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -15,24 +6,6 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const agent: CardAgent = {
   id: "new-website",
   title: "A new website",
-
-  async research(input, tools) {
-    tools.progress("Checking whether a rebuilt website would help");
-    await pause(2000);
-
-    return {
-      summary: "1 idea found",
-      findings: [
-        {
-          id: "rebuild",
-          title: "Example idea: rebuild your website in an afternoon",
-          help: "new-website",
-          detail: "Placeholder paid explanation of why a rebuild would help (stub agent).",
-          partner: { name: "Lovable", url: "https://lovable.dev", offer: "Builds a website from a written brief" },
-        },
-      ],
-    };
-  },
 
   help: {
     label: "Build this for me",

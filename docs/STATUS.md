@@ -12,10 +12,10 @@ Locally, with no keys (`npm install`, `npm run dev`):
 
 - The designed screens (branch `olaf/ui-flow`): start → research → cards → open all results (no payment) → plan with each agent's help. Runs on the pipeline's API. See docs/ux/README.md.
 
+The live website check reads customer-facing pages with Keenable, saves the source and read date on each finding, and shows the first finding on the results preview. Claude can rank suggested fixes when configured. Without a model, it can still find manual booking, unclear links, quote requests and PDF menus. A nearby-business comparison appears only when both websites identify the same trade and area and the peer lists a specific offer. A readable page with no supported fix yields a sourced observation. The sample café remains a separate demo.
+
 ## Mocked
-- The two cards (`website-check`, `new-website`) are placeholder stubs. No real research content yet.
 - Payment runs on a local test page while no CREEM key is set.
-- All screens are plain placeholders for the UX owner to replace.
 
 ## Broken / missing
 - Not yet run with real services: the model call, a paid CREEM checkout, CREEM webhook delivery.
