@@ -86,18 +86,40 @@ function diyFor(finding: Finding): DoItYourself | undefined {
   };
 }
 
+/** The pages are read as marked-up text. Take the bold marks out so they never show as "**". */
+function plain(text: string): string {
+  return text.replace(/\*\*+/g, " ").replace(/ {2,}/g, " ").replace(/ ([.,;:!?”])/g, "$1");
+}
+
+/**
+ * A link that opens the owner's own page at the exact words we quoted, with
+ * the browser highlighting them.
+ */
+function showMeUrl(detail: string, page?: string): string | null {
+  const quote = detail.match(/“([^”]+)”/)?.[1];
+  if (!page || !quote) return null;
+  // Bold marks split the quote into pieces that sit in different parts of the page: keep the longest one.
+  const piece = quote.split(/\*\*+/).map((part) => part.trim()).sort((a, b) => b.length - a.length)[0] ?? "";
+  // The first few words are enough to find the place, and survive small differences further on.
+  const words = piece.split(/\s+/).slice(0, 6).join(" ");
+  if (words.length < 8) return null;
+  return `${page.split("#")[0]}#:~:text=${encodeURIComponent(words)}`;
+}
+
 function toFix(finding: Finding, open: boolean): Fix {
   const first = finding.sources?.[0];
   const doneForYou = helperFor(finding);
   const diy = diyFor(finding);
+  const showMe = showMeUrl(finding.detail ?? "", first?.url);
   return {
     id: finding.id,
-    title: finding.title,
-    saw: finding.detail ?? "",
+    title: plain(finding.title),
+    saw: plain(finding.detail ?? ""),
     gain: "",
     effort: "",
     source: { where: first ? first.title || hostOf(first.url) : "", when: first?.date ?? "" },
     ...(finding.sources?.length ? { sources: finding.sources } : {}),
+    ...(showMe ? { showMe } : {}),
     ...(finding.fix ? { change: finding.fix } : {}),
     ...(finding.partner ? { partner: finding.partner } : {}),
     ...(finding.help ? { helpAgent: finding.help } : {}),

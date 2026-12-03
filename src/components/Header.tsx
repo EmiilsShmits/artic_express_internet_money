@@ -39,10 +39,16 @@ export function Header() {
   const { session } = useSession();
   const hasPlan = session.unlocked.length > 0;
   // Keep the working screens free of anything to click away to.
+  const inCard = pathname === "/" || pathname === "/looking";
   const quiet = pathname === "/looking" || pathname.startsWith("/pay");
 
   return (
-    <header className="relative z-30 mx-auto flex h-[76px] w-full max-w-[1240px] items-center justify-between px-5 sm:px-8">
+    <header
+      className={`relative z-30 mx-auto flex h-[76px] w-full items-center justify-between ${
+        // On the start screen the header sits inside the sky card, so it keeps a clear distance from the card's edge.
+        inCard ? "top-3 px-8 sm:top-5 sm:px-14" : "max-w-[1240px] px-5 sm:px-8"
+      }`}
+    >
       <Logo />
       {!quiet && (
         <nav className="flex items-center gap-0.5 whitespace-nowrap sm:gap-1">
@@ -53,7 +59,7 @@ export function Header() {
           </span>
           {hasPlan && (
             <NavLink href="/results" active={pathname === "/results"}>
-              My plan
+              Results
             </NavLink>
           )}
           <NavLink href="/my-business" active={pathname === "/my-business"}>

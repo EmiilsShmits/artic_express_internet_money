@@ -48,7 +48,7 @@ export default function ResultsPage() {
   if (problem) {
     return (
       <Page width="max-w-xl" className="text-center">
-        <h1 className="mt-16 text-[40px] font-semibold leading-tight">We couldn&apos;t open your plan.</h1>
+        <h1 className="mt-16 text-[40px] font-semibold leading-tight">We couldn&apos;t open your results.</h1>
         <p className="mt-3 text-[18px] text-ink-soft">{problem}</p>
         <div className="mt-8">
           <Button href="/" size="lg">
@@ -69,7 +69,7 @@ export default function ResultsPage() {
   if (mine.length === 0) {
     return (
       <Page width="max-w-xl" className="text-center">
-        <h1 className="mt-16 text-[40px] font-semibold leading-tight">Your plan is still closed.</h1>
+        <h1 className="mt-16 text-[40px] font-semibold leading-tight">Your results are still closed.</h1>
         <p className="mt-3 text-[18px] text-ink-soft">
           Pick what you want to see and it opens right here.
         </p>
@@ -130,7 +130,7 @@ export default function ResultsPage() {
         <div>
           <Eyebrow>{[findings.business.name, findings.business.area].filter(Boolean).join(" · ")}</Eyebrow>
           <h1 className="mt-3 text-[clamp(2.3rem,5.4vw,3.8rem)] font-semibold leading-[1.02]">
-            Here&apos;s your plan.
+            Here are your results.
           </h1>
           <p className="mt-3 max-w-lg text-[19px] leading-relaxed text-ink-soft">
             {allFixes.length} {allFixes.length === 1 ? "thing" : "things"} to do
@@ -234,6 +234,36 @@ export default function ResultsPage() {
                 </button>
               </Reveal>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Services that can take work off the owner's hands, with their offers. */}
+      {filter === "all" && partners.some((p) => !p.behindTheScenes) && (
+        <section className="mt-16">
+          <h2 className="text-[28px] font-semibold leading-tight">Rather not do it yourself?</h2>
+          <p className="mt-1 text-[16px] text-ink-soft">These helpers can do it for you.</p>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {partners
+              .filter((p) => !p.behindTheScenes)
+              .slice(0, 3)
+              .map((p, i) => (
+                <Reveal key={p.id} delay={i * 0.06} className="h-full">
+                  <PictureCard picture={<CardArt icon={p.icon} tint={p.tint} image={p.image} />}>
+                    <Eyebrow>{p.helpsWith}</Eyebrow>
+                    <h3 className="mt-2 text-[20px] font-semibold leading-tight">{p.name}</h3>
+                    <p className="mt-1.5 text-[15px] leading-snug text-ink-soft">{p.does}</p>
+                    <p className="mt-3 self-start rounded-full bg-butter px-3 py-1 text-[13px] font-semibold">{p.offer}</p>
+                    {p.url && (
+                      <div className="mt-auto pt-5">
+                        <Button href={p.url} external variant="soft">
+                          Visit {p.name} <Arrow className="size-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </PictureCard>
+                </Reveal>
+              ))}
           </div>
         </section>
       )}

@@ -52,6 +52,7 @@ export function FixRow({
 
   const helper = fix.doneForYou ? partners.find((p) => p.id === fix.doneForYou!.by) : undefined;
   const byUs = fix.doneForYou?.by === "us";
+  const showMe = fix.showMe;
 
   const copy = async () => {
     if (!fix.diy?.prompt) return;
@@ -127,6 +128,18 @@ export function FixRow({
                 </a>
               </div>
             </figure>
+          )}
+
+          {/* Without a clipping: a plain link that opens the page at the quoted words. */}
+          {!fix.evidence && showMe && (
+            <a
+              href={showMe}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1.5 text-[14px] font-semibold text-accent-deep transition-colors hover:bg-sky"
+            >
+              Show me on the page <Arrow className="size-3.5" />
+            </a>
           )}
 
           {/* A ready change, such as a rewritten line: what it says now, and what it could say. */}

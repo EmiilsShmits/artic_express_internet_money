@@ -60,7 +60,7 @@ function PaymentDoneScreen() {
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
           />
-          <p className="mt-5 text-[18px] font-medium text-ink-soft">Opening your plan…</p>
+          <p className="mt-5 text-[18px] font-medium text-ink-soft">Opening your results…</p>
         </>
       )}
 
@@ -89,7 +89,7 @@ function PaymentDoneScreen() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.32, ease: EASE }}
           >
-            Your plan is open
+            Your results are open
             {session.email ? (
               <>
                 {" "}
@@ -105,7 +105,7 @@ function PaymentDoneScreen() {
             transition={{ duration: 0.6, delay: 0.44, ease: EASE }}
           >
             <Button href="/results" size="lg">
-              Show me my plan <Arrow className="size-5" />
+              Show me my results <Arrow className="size-5" />
             </Button>
           </motion.div>
         </div>

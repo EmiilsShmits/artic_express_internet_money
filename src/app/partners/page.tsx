@@ -32,20 +32,18 @@ export default function PartnersPage() {
   return (
     <Page width="max-w-6xl">
       <div className="mx-auto max-w-2xl text-center">
-        <Eyebrow>You&apos;re not alone</Eyebrow>
-        <h1 className="mt-3 text-[clamp(2.4rem,5.6vw,4rem)] font-semibold leading-[1.02]">
+        <h1 className="text-[clamp(2.4rem,5.6vw,4rem)] font-semibold leading-[1.02]">
           Helpers we trust.
         </h1>
         <p className="mt-5 text-balance text-[19px] leading-relaxed text-ink-soft">
-          When a fix needs a tool or a pair of hands, these are the ones we point
-          you to. We only suggest a helper when your check-up shows you need it.
+          The tools and people who can do a fix for you.
         </p>
       </div>
 
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {partners.map((p, i) => (
           <Reveal key={p.id} delay={i * 0.06} className="h-full">
-            <PictureCard picture={<CardArt icon={p.icon} tint={p.tint} />}>
+            <PictureCard picture={<PartnerPicture partner={p} />}>
               <Eyebrow>{p.helpsWith}</Eyebrow>
               <h3 className="mt-2 text-[22px] font-semibold leading-tight">{p.name}</h3>
               <p className="mt-2 text-[16px] leading-relaxed text-ink-soft">{p.does}</p>
@@ -122,5 +120,23 @@ export default function PartnersPage() {
         )}
       </motion.section>
     </Page>
+  );
+}
+
+/** The service's own picture. If it cannot be loaded (no connection), the drawn one shows instead. */
+function PartnerPicture({ partner }: { partner: Partner }) {
+  const [broken, setBroken] = useState(false);
+  if (!partner.image || broken) return <CardArt icon={partner.icon} tint={partner.tint} />;
+  return (
+    <div className="relative aspect-[1200/630] w-full shrink-0 overflow-hidden bg-mist">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={partner.image}
+        alt=""
+        loading="lazy"
+        className="size-full object-cover"
+        onError={() => setBroken(true)}
+      />
+    </div>
   );
 }

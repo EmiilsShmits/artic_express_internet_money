@@ -46,8 +46,9 @@ export const SAMPLE_PARTNERS: Partner[] = [
     does: "Turns your place into a 3D space people can walk through on their phone before they visit.",
     helpsWith: "Stand out",
     offer: "Example offer: 20% off your first 3D space",
-    // TODO: put the real Walksiin link here.
-    url: "",
+    url: "https://walksiin.com",
+    // The service's own preview picture, loaded from its site.
+    image: "https://walksiin.com/opengraph-image-xge9u7.jpg",
     tint: "lilac",
     icon: "cube",
   },
@@ -58,6 +59,8 @@ export const SAMPLE_PARTNERS: Partner[] = [
     helpsWith: "Your website",
     offer: "Example offer: first month free",
     url: "https://lovable.dev",
+    // The service's own preview picture, loaded from its site.
+    image: "https://lovable.dev/opengraph-image-p98pqg.png",
     tint: "blush",
     icon: "wand",
   },
@@ -68,6 +71,8 @@ export const SAMPLE_PARTNERS: Partner[] = [
     helpsWith: "Getting paid",
     offer: "Example offer: no fees on your first €1,000",
     url: "https://creem.io",
+    // The service's own preview picture, loaded from its site.
+    image: "https://www.creem.io/banner.png",
     tint: "butter",
     icon: "coins",
   },
@@ -78,6 +83,8 @@ export const SAMPLE_PARTNERS: Partner[] = [
     helpsWith: "Save time",
     offer: "Example offer: first month free",
     url: "https://boat.dev",
+    // The service's own preview picture, loaded from its site.
+    image: "https://boat.dev/og-boat.png",
     tint: "sky",
     icon: "boat",
   },
@@ -88,6 +95,8 @@ export const SAMPLE_PARTNERS: Partner[] = [
     helpsWith: "Privacy",
     offer: "Example offer: €50 to start",
     url: "https://verda.com",
+    // The service's own preview picture, loaded from its site.
+    image: "https://assets.verda.com/releases/23dbfe5fefaf/assets/open-graph-home.DDhhQjpd_ZB1VY4.jpeg",
     tint: "mint",
     icon: "cloud",
   },
@@ -98,6 +107,8 @@ export const SAMPLE_PARTNERS: Partner[] = [
     helpsWith: "Our research",
     offer: "Already included in every check-up",
     url: "https://keenable.ai",
+    // The service's own preview picture, loaded from its site.
+    image: "https://framerusercontent.com/images/BzWtoTW95sFebOcWSEVTOtnpm4.png",
     tint: "peach",
     icon: "search",
     behindTheScenes: true,

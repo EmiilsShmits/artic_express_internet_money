@@ -74,10 +74,8 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss03";
-    /* A little sky at the top of every screen, fading into white. */
+    /* White ground. The sky lives inside the cards. */
     background-color: #fff;
-    background-image: linear-gradient(180deg, var(--color-sky-low) 0, #fff 460px);
-    background-repeat: no-repeat;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -148,6 +146,18 @@
       radial-gradient(120% 90% at 100% 0%, rgba(255, 232, 205, 0.7) 0%, rgba(255, 232, 205, 0) 55%),
       linear-gradient(180deg, #d6e9fd 0%, #edf6ff 70%, #f7fbff 100%);
   }
+}
+
+/* The highlighted words on the start screen: light keeps moving slowly across them. */
+.text-sky-shine {
+  background-image: linear-gradient(96deg, #78b7f8 0%, #3b8af0 28%, #5b7bea 50%, #3b8af0 72%, #78b7f8 100%);
+  background-size: 220% 100%;
+  animation: shine 5s ease-in-out infinite alternate;
+}
+
+@keyframes shine {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
 }
 
 /* Text that is there but not readable until it is unlocked */
