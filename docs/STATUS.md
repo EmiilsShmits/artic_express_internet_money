@@ -21,6 +21,10 @@ Two more cards research outside the owner's own website (branch `feat/offsite-re
 - With a model, the website card no longer adds the fixed-pattern findings (they matched words without context), except the one that offers the website helper.
 - Run on 6 real businesses (3 Dec): 12 to 13 findings each across 3 cards, 20 to 27 seconds per check-up.
 
+Every finding now has a "Help me fix this" button (helper agent `fix-help`, branch `feat/finding-help`): three questions (what the website is built with, who changes it, facts to get right), then up to three ways to get it done: steps to do it yourself with ready text, a brief opened in Lovable when the fix is a website change, and a message to hand to someone. Works without a model in a plain form. Run on brofix.ee (3 Dec): one finding per card, each answered in about 15 seconds.
+
+The `new-website` card appears when the owner's first page leaves out three or more basics (prices, opening hours, address, phone or email, a way to book or order, what is offered). Its helper asks three questions (goal, feel, must-haves) and returns three different versions of a new website, each with its own Lovable link with the brief filled in. Run on brofix.ee (3 Dec): card shown, three versions in 21 seconds; not shown for irishot.com.
+
 ## Mocked
 - Payment runs on a local test page while no CREEM key is set.
 
