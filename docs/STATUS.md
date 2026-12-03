@@ -13,6 +13,8 @@ Locally, with no keys (`npm install`, `npm run dev`):
   reads the owner's site, finds competitors by search, reads up to 5 competitor sites (2 pages each), 20–60 s, ~21 web calls.
   Without a model key the card lists what each competitor tells customers.
 
+- The designed screens (branch `olaf/ui-flow`): start → research → cards → open all results (no payment) → plan with each agent's help. Runs on the pipeline's API. See docs/ux/README.md.
+
 ## Mocked
 - The cards `website-check` and `new-website` are placeholder stubs and still show next to `competitors`.
 - `competitors`, model steps (business profile, gap comparison, "Write this for me"): run for real on 3 Dec 14:20 with

@@ -40,6 +40,8 @@ The shared data shape is `src/lib/contract.ts`. Details: [docs/SPEC.md](docs/SPE
 | docs/STATUS.md | What works right now |
 | docs/brief.md, docs/challenges/ | Hackathon rules, schedule, judging, track texts |
 | docs/CONTEXT.md | Where the team discussion stands. A snapshot, not decisions |
+| docs/card-ingredients.md | Ideas: what goes into a card and how to show it. Not decisions |
+| docs/ux/ | The screens: flow, design rules, how they read the report, research notes |
 | fixtures/ | Example report in the contract shape, for building screens before the backend works |
 | docs/reference/ | CREEM and Keenable API notes and live test results |
 | docs/archive/ | Material for ideas we are not building |
@@ -49,3 +51,5 @@ Open-source libraries, APIs and models used are listed here as they are added.
 - CREEM (payments) — https://creem.io
 - Keenable (web search for agents) — https://keenable.ai
 - Claude (Anthropic) — coding agent and LLM
+- Motion (animations) — https://motion.dev
+- Fraunces and Inter typefaces (Google Fonts, SIL Open Font License)
