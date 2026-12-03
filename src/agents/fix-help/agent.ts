@@ -1,12 +1,13 @@
 /**
  * The helper behind the "Help me fix this" button on any finding. It has no card of its own.
  * Asks the owner three questions, then offers ways to get the fix done:
- * do it yourself (steps and ready text), have it built in Lovable (brief filled in), or hand it to someone (message to send).
+ * do it yourself (steps and ready text), have it built in Lovable (brief filled in), or hand it to someone (message to send,
+ * with buttons that open it in WhatsApp or Gmail, and a calendar reminder to check the result).
  * The pipeline puts this helper on every finding that names no other helper (see cleanResult).
  */
 import type { CardAgent } from "@/lib/agents/types";
 import type { Action } from "@/lib/contract";
-import { plainPlan, plan, toBlocks } from "./plan";
+import { handOverLinks, plainPlan, plan, toBlocks } from "./plan";
 
 const agent: CardAgent = {
   id: "fix-help",
@@ -67,7 +68,7 @@ const agent: CardAgent = {
         tools.progress(`Preparing your ${provider.name} link`);
         actions = await provider.start({ title: finding.title, prompt: brief, referencePages: [input.url] });
       }
-      return { summary: result.summary, blocks, actions };
+      return { summary: result.summary, blocks, actions: [...actions, ...handOverLinks(result, finding.title)] };
     },
   },
 };

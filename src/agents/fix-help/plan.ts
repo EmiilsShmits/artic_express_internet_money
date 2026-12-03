@@ -51,3 +51,41 @@ export function plainPlan(title: string, change: string, who: string): Plan {
     handOver: { who, message: `Hello, could you make this change for us?\n\n${what}\n\nPlease tell me when it is done so I can check it.` },
   };
 }
+
+export type Link = { kind: "link"; label: string; url: string; note: string };
+
+// Half of a character pair (possible in cut text) makes encodeURIComponent throw.
+const BROKEN_CHARACTER = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+const encode = (text: string) => encodeURIComponent(text.replace(BROKEN_CHARACTER, ""));
+const calendarDay = (date: Date) => date.toISOString().slice(0, 10).replace(/-/g, "");
+
+/**
+ * Buttons that carry the hand-over message out of the card, plus a reminder to check the result.
+ * Plain web links in each service's documented format: no key and no account of ours.
+ * The owner picks the receiver and presses send there; nothing is sent from here.
+ */
+export function handOverLinks(result: Plan, title: string, today = new Date()): Link[] {
+  const message = result.handOver.message.trim();
+  const check = new Date(today.getTime() + 7 * 86_400_000);
+  const dayAfter = new Date(check.getTime() + 86_400_000);
+  return [
+    {
+      kind: "link",
+      label: "Send it by WhatsApp",
+      url: `https://wa.me/?text=${encode(message)}`,
+      note: "Opens WhatsApp with the message written. You pick who gets it.",
+    },
+    {
+      kind: "link",
+      label: "Write it in Gmail",
+      url: `https://mail.google.com/mail/?view=cm&fs=1&su=${encode(title.trim())}&body=${encode(message)}`,
+      note: "Opens a new Gmail message with the text filled in. You add the address and press send.",
+    },
+    {
+      kind: "link",
+      label: "Remind me in a week",
+      url: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encode(`Check: ${title.trim()}`)}&details=${encode(result.summary.trim())}&dates=${calendarDay(check)}/${calendarDay(dayAfter)}`,
+      note: "Adds a day to your Google Calendar to check that this was done.",
+    },
+  ];
+}
