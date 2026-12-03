@@ -81,6 +81,8 @@ export interface Partner {
   url: string;
   tint: Tint;
   icon: IconName;
+  /** Optional. The service's own preview picture, shown at the top of its card. */
+  image?: string;
   /** True for tools that work behind the scenes and are not sold to owners. */
   behindTheScenes?: boolean;
 }

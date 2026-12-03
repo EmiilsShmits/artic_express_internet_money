@@ -14,13 +14,20 @@ export const SKY_CIRCLE = 100;
 export function SkyFrame({ children, shrink = false }: { children: ReactNode; shrink?: boolean }) {
   return (
     // Pulled up behind the header (76px), so the card starts at the very top.
-    <div className="relative -mt-[76px] h-[100svh] min-h-[520px] p-2 sm:p-3">
+    <div className="relative -mt-[76px] h-[100svh] min-h-[520px] px-3 pb-6 pt-3 sm:px-5 sm:pb-8 sm:pt-4">
+      {/* The shadow has its own layer: the card below is cut to a shape, which would cut its shadow off too. */}
       <div
-        className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[28px] px-5 pb-8 pt-[76px] transition-[clip-path] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] sm:rounded-[40px]"
-        style={{ clipPath: shrink ? `circle(${SKY_CIRCLE}px at 50% 50%)` : "circle(150% at 50% 50%)" }}
+        className={`h-full rounded-[28px] transition-shadow duration-300 sm:rounded-[40px] ${
+          shrink ? "" : "shadow-[0_0_0_1px_rgba(28,60,110,0.06),0_2px_6px_rgba(28,60,110,0.06),0_30px_60px_-24px_rgba(28,72,140,0.38)]"
+        }`}
       >
-        <Sky fade="none" />
-        {children}
+        <div
+          className="relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[28px] px-5 pb-8 pt-[76px] transition-[clip-path] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] sm:rounded-[40px]"
+          style={{ clipPath: shrink ? `circle(${SKY_CIRCLE}px at 50% 50%)` : "circle(150% at 50% 50%)" }}
+        >
+          <Sky fade="none" />
+          {children}
+        </div>
       </div>
     </div>
   );

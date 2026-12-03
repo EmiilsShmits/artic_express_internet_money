@@ -43,7 +43,7 @@ export default function PartnersPage() {
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {partners.map((p, i) => (
           <Reveal key={p.id} delay={i * 0.06} className="h-full">
-            <PictureCard picture={<CardArt icon={p.icon} tint={p.tint} />}>
+            <PictureCard picture={<PartnerPicture partner={p} />}>
               <Eyebrow>{p.helpsWith}</Eyebrow>
               <h3 className="mt-2 text-[22px] font-semibold leading-tight">{p.name}</h3>
               <p className="mt-2 text-[16px] leading-relaxed text-ink-soft">{p.does}</p>
@@ -120,5 +120,23 @@ export default function PartnersPage() {
         )}
       </motion.section>
     </Page>
+  );
+}
+
+/** The service's own picture. If it cannot be loaded (no connection), the drawn one shows instead. */
+function PartnerPicture({ partner }: { partner: Partner }) {
+  const [broken, setBroken] = useState(false);
+  if (!partner.image || broken) return <CardArt icon={partner.icon} tint={partner.tint} />;
+  return (
+    <div className="relative aspect-[1200/630] w-full shrink-0 overflow-hidden bg-mist">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={partner.image}
+        alt=""
+        loading="lazy"
+        className="size-full object-cover"
+        onError={() => setBroken(true)}
+      />
+    </div>
   );
 }
