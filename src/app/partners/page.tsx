@@ -32,13 +32,11 @@ export default function PartnersPage() {
   return (
     <Page width="max-w-6xl">
       <div className="mx-auto max-w-2xl text-center">
-        <Eyebrow>You&apos;re not alone</Eyebrow>
-        <h1 className="mt-3 text-[clamp(2.4rem,5.6vw,4rem)] font-semibold leading-[1.02]">
+        <h1 className="text-[clamp(2.4rem,5.6vw,4rem)] font-semibold leading-[1.02]">
           Helpers we trust.
         </h1>
         <p className="mt-5 text-balance text-[19px] leading-relaxed text-ink-soft">
-          When a fix needs a tool or a pair of hands, these are the ones we point
-          you to. We only suggest a helper when your check-up shows you need it.
+          The tools and people who can do a fix for you.
         </p>
       </div>
 

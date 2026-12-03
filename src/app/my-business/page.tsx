@@ -91,7 +91,7 @@ export default function MyBusinessPage() {
           </ProgressRing>
           <div>
             <h2 className="text-[24px] font-semibold leading-tight">
-              {mine.length === 0 ? "Your plan is still closed" : done === 0 ? "Your plan is ready" : "You're moving"}
+              {mine.length === 0 ? "Your results are still closed" : done === 0 ? "Your results are ready" : "You're moving"}
             </h2>
             <p className="mt-1 text-[16px] leading-snug text-ink-soft">
               {mine.length === 0
@@ -100,7 +100,7 @@ export default function MyBusinessPage() {
             </p>
             <div className="mt-4">
               <Button href={mine.length === 0 ? "/found" : "/results"}>
-                {mine.length === 0 ? "See what we found" : "Open my plan"} <Arrow className="size-4" />
+                {mine.length === 0 ? "See what we found" : "Open my results"} <Arrow className="size-4" />
               </Button>
             </div>
           </div>

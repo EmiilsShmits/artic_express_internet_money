@@ -48,7 +48,7 @@ export default function ResultsPage() {
   if (problem) {
     return (
       <Page width="max-w-xl" className="text-center">
-        <h1 className="mt-16 text-[40px] font-semibold leading-tight">We couldn&apos;t open your plan.</h1>
+        <h1 className="mt-16 text-[40px] font-semibold leading-tight">We couldn&apos;t open your results.</h1>
         <p className="mt-3 text-[18px] text-ink-soft">{problem}</p>
         <div className="mt-8">
           <Button href="/" size="lg">
@@ -69,7 +69,7 @@ export default function ResultsPage() {
   if (mine.length === 0) {
     return (
       <Page width="max-w-xl" className="text-center">
-        <h1 className="mt-16 text-[40px] font-semibold leading-tight">Your plan is still closed.</h1>
+        <h1 className="mt-16 text-[40px] font-semibold leading-tight">Your results are still closed.</h1>
         <p className="mt-3 text-[18px] text-ink-soft">
           Pick what you want to see and it opens right here.
         </p>
@@ -129,7 +129,7 @@ export default function ResultsPage() {
         <div>
           <Eyebrow>{[findings.business.name, findings.business.area].filter(Boolean).join(" · ")}</Eyebrow>
           <h1 className="mt-3 text-[clamp(2.3rem,5.4vw,3.8rem)] font-semibold leading-[1.02]">
-            Here&apos;s your plan.
+            Here are your results.
           </h1>
           <p className="mt-3 max-w-lg text-[19px] leading-relaxed text-ink-soft">
             {allFixes.length} {allFixes.length === 1 ? "thing" : "things"} to do

@@ -137,7 +137,7 @@ function PayScreen() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
         >
-          <h2 className="text-[26px] font-semibold leading-tight">Where should we send your plan?</h2>
+          <h2 className="text-[26px] font-semibold leading-tight">Where should we send your results?</h2>
           <p className="mt-2 text-[16px] leading-relaxed text-ink-soft">
             Your email is also your key to come back later. No password to remember.
           </p>
@@ -177,7 +177,7 @@ function PayScreen() {
                 "One moment…"
               ) : (
                 <>
-                  Pay €{total} and open my plan <Arrow className="size-5" />
+                  Pay €{total} and open my results <Arrow className="size-5" />
                 </>
               )}
             </Button>
@@ -189,7 +189,7 @@ function PayScreen() {
               <span className="font-semibold text-ink">Creem</span>
             </li>
             <li className="flex items-center gap-2">
-              <Check className="size-4 shrink-0 text-leaf" /> Your plan opens right after you pay
+              <Check className="size-4 shrink-0 text-leaf" /> Your results open right after you pay
             </li>
             <li className="flex items-center gap-2">
               <Check className="size-4 shrink-0 text-leaf" /> It stays yours. Come back any time
