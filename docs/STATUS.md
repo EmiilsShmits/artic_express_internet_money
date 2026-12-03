@@ -57,6 +57,10 @@ Locally, with no keys (`npm install`, `npm run dev`):
   Checked there: a check-up of dublinertoolo.fi through the screens (90 s, 15 findings, agent team in the worker); CREEM test checkout is created and the return route leads to `/pay/done`.
   Not checked there: paying on the CREEM page and the opened plan after it; the CREEM webhook (no webhook secret set).
   Since 16:23 the server runs commit 8b5e912 with `FREE_TRIAL=on`: reports open without payment, nobody is sent to CREEM. Checked through the screens with fatlizard.fi (111 s, 16 findings, plan opens in full).
+  Since 16:42 the server runs commit a31d874 with `FREE_TRIAL` off and `DEMO_UNLOCK=on`: "Open all results" goes to the CREEM test checkout,
+  and a small round button at the bottom right of the found screen (or Alt+U) opens the report without payment and shows the
+  "payment done" screen. Checked through the screens with fatlizard.fi: CREEM page → back → demo button → thank-you screen → plan.
+  Alt+U itself was not pressed in the check. Anyone who finds the button can open a report for free while the switch is on.
   To take payment through CREEM again: remove the `FREE_TRIAL=on` line from `/etc/app/env` on the server and start the container again.
   CREEM refuses a return address that is a bare IP number, so the app needs a name: `APP_URL` is set on the server.
 - No size cap on request bodies of the POST routes.
